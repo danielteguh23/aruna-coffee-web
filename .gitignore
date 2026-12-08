@@ -2,6 +2,12 @@
 .agents/
 struktur_proyek_terpisah_html_css_js_aruna_coffee.md
 
+# Environment & Vercel
+.env
+.env.local
+.env*.local
+.vercel/
+
 # Editor & OS files
 .vscode/
 .DS_Store

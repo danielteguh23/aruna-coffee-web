@@ -1,6 +1,6 @@
 // Nomor WhatsApp resmi kedai (format internasional tanpa +)
 let WHATSAPP_NUMBER = "6281288994422";
-const STORAGE_CONTENT_KEY = 'aruna_site_content_v1';
+const API_BASE = '/api';
 
 // State Bahasa Aktif ('id' atau 'en')
 let currentLang = 'id';
@@ -303,11 +303,11 @@ const defaultMenuItems = [
 
 let menuItems = [...defaultMenuItems];
 
-function applySiteContentOverrides() {
+async function applySiteContentOverrides() {
     try {
-        const raw = localStorage.getItem(STORAGE_CONTENT_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw);
+        const res = await fetch(`${API_BASE}/content`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
 
         if (Array.isArray(data.menu) && data.menu.length > 0) {
             menuItems = data.menu;
@@ -373,8 +373,9 @@ function applySiteContentOverrides() {
         }
 
         setLanguage(currentLang);
+        renderMenu(currentCategory);
     } catch (err) {
-        console.warn('Gagal memuat konten kustom:', err);
+        console.warn('Gagal memuat konten dari database:', err);
     }
 }
 
@@ -394,33 +395,9 @@ let galleryItems = [
 ];
 
 const selectedVariants = {};
-const STORAGE_ORDERS_KEY = 'aruna_pos_orders_v1';
-const STORAGE_SEQ_KEY = 'aruna_pos_seq_v1';
-
 let cart = [];
-let cashierOrders = JSON.parse(localStorage.getItem(STORAGE_ORDERS_KEY) || '[]');
-let orderSequence = parseInt(localStorage.getItem(STORAGE_SEQ_KEY) || '1', 10);
+let cashierOrders = [];
 let activePaymentOrderId = null;
-
-function saveOrdersToStorage() {
-    localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(cashierOrders));
-    localStorage.setItem(STORAGE_SEQ_KEY, String(orderSequence));
-}
-
-function syncOrdersFromStorage() {
-    cashierOrders = JSON.parse(localStorage.getItem(STORAGE_ORDERS_KEY) || '[]');
-    orderSequence = parseInt(localStorage.getItem(STORAGE_SEQ_KEY) || '1', 10);
-    updateCashierBadge();
-}
-
-window.addEventListener('storage', (e) => {
-    if (e.key === STORAGE_ORDERS_KEY || e.key === STORAGE_SEQ_KEY) {
-        syncOrdersFromStorage();
-    }
-    if (e.key === STORAGE_CONTENT_KEY) {
-        applySiteContentOverrides();
-    }
-});
 
 function safeCreateIcons() {
     if (typeof lucide !== 'undefined' && lucide.createIcons) {
@@ -719,7 +696,7 @@ function checkoutViaWhatsApp() {
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
 }
 
-function submitCustomerOrder() {
+async function submitCustomerOrder() {
     const dict = i18nDict[currentLang];
     if (cart.length === 0) {
         showToast(dict.toast_empty_cart);
@@ -727,39 +704,42 @@ function submitCustomerOrder() {
     }
 
     const customerInput = document.getElementById('cart-table-note').value.trim();
-    const customerName = customerInput || (currentLang === 'en' ? `Guest #${orderSequence}` : `Pelanggan #${orderSequence}`);
+    const customerName = customerInput || (currentLang === 'en' ? 'Guest' : 'Pelanggan');
     const paymentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || 'QRIS';
     const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
-    const orderCode = `ARN-${String(orderSequence).padStart(3, '0')}`;
-    orderSequence += 1;
+    try {
+        const res = await fetch(`${API_BASE}/orders`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                customer: customerName,
+                items: cart.map(item => ({ ...item })),
+                total: totalAmount,
+                method: paymentMethod,
+                source: 'customer'
+            })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.order) {
+            throw new Error(data.error || 'Gagal mengirim pesanan ke database.');
+        }
 
-    const now = new Date();
-    const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        const newOrder = data.order;
+        cashierOrders.unshift(newOrder);
+        activePaymentOrderId = newOrder.id;
 
-    const newOrder = {
-        id: Date.now(),
-        code: orderCode,
-        customer: customerName,
-        items: cart.map(item => ({ ...item })),
-        total: totalAmount,
-        method: paymentMethod,
-        status: 'unpaid',
-        time: timeStr
-    };
+        cart = [];
+        document.getElementById('cart-table-note').value = '';
+        updateCartUI();
+        updateCashierBadge();
 
-    cashierOrders.unshift(newOrder);
-    activePaymentOrderId = newOrder.id;
-    saveOrdersToStorage();
-
-    cart = [];
-    document.getElementById('cart-table-note').value = '';
-    updateCartUI();
-    updateCashierBadge();
-
-    document.getElementById('cart-drawer').classList.add('hidden');
-    openPaymentModal(newOrder);
-    showToast(dict.toast_order_sent.replace('{code}', orderCode));
+        document.getElementById('cart-drawer').classList.add('hidden');
+        openPaymentModal(newOrder);
+        showToast(dict.toast_order_sent.replace('{code}', newOrder.code));
+    } catch (err) {
+        showToast(err.message || 'Gagal mengirim pesanan.');
+    }
 }
 
 function openPaymentModal(order) {
@@ -797,12 +777,8 @@ function closePaymentModal() {
 }
 
 function confirmCustomerQRIS() {
-    syncOrdersFromStorage();
     const order = cashierOrders.find(o => o.id === activePaymentOrderId);
     if (order) {
-        order.status = 'paid';
-        saveOrdersToStorage();
-        updateCashierBadge();
         showToast(i18nDict[currentLang].toast_qris_paid.replace('{code}', order.code));
     }
     closePaymentModal();
@@ -896,16 +872,16 @@ document.addEventListener('keydown', (e) => {
     if (mobileMenu && !mobileMenu.classList.contains('hidden')) closeMobileMenu();
 });
 
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
     const dateInput = document.getElementById('res-date');
     const today = new Date().toISOString().split('T')[0];
     dateInput.min = today;
     dateInput.value = today;
 
-    applySiteContentOverrides();
+    await applySiteContentOverrides();
     renderMenu('semua');
     renderAddOns();
     updateCartUI();
-    syncOrdersFromStorage();
+    updateCashierBadge();
     safeCreateIcons();
 });

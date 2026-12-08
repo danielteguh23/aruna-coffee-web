@@ -1,14 +1,11 @@
-const STORAGE_ORDERS_KEY = 'aruna_pos_orders_v1';
-const STORAGE_SEQ_KEY = 'aruna_pos_seq_v1';
-const SESSION_UNLOCK_KEY = 'aruna_pos_unlocked_v1';
-const CASHIER_PIN = '123456';
+const API_BASE = '/api';
+const SESSION_TOKEN_KEY = 'aruna_pos_token_v1';
 
 let currentLang = 'id';
 let currentPosFilter = 'all';
 let activeQrisOrderId = null;
-
-let cashierOrders = JSON.parse(localStorage.getItem(STORAGE_ORDERS_KEY) || '[]');
-let orderSequence = parseInt(localStorage.getItem(STORAGE_SEQ_KEY) || '1', 10);
+let cashierOrders = [];
+let pollIntervalId = null;
 
 const i18nDict = {
     id: {
@@ -113,34 +110,45 @@ function formatRupiah(amount) {
     return 'Rp ' + amount.toLocaleString('id-ID');
 }
 
-function saveOrdersToStorage() {
-    localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(cashierOrders));
-    localStorage.setItem(STORAGE_SEQ_KEY, String(orderSequence));
+function getCashierToken() {
+    return sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
 }
 
-function syncOrdersFromStorage(notifyNew = false) {
-    const latestOrders = JSON.parse(localStorage.getItem(STORAGE_ORDERS_KEY) || '[]');
-    const latestSeq = parseInt(localStorage.getItem(STORAGE_SEQ_KEY) || '1', 10);
-
-    if (notifyNew && latestOrders.length > cashierOrders.length) {
-        showToast(i18nDict[currentLang].toast_new_incoming);
-    }
-
-    cashierOrders = latestOrders;
-    orderSequence = latestSeq;
-    renderCashierOrders();
+function getAuthHeaders() {
+    return {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${getCashierToken()}`
+    };
 }
 
-window.addEventListener('storage', (e) => {
-    if (e.key === STORAGE_ORDERS_KEY || e.key === STORAGE_SEQ_KEY) {
-        if (isCashierUnlocked()) {
-            syncOrdersFromStorage(true);
+async function syncOrdersFromDatabase(notifyNew = false) {
+    if (!getCashierToken()) return;
+    try {
+        const res = await fetch(`${API_BASE}/orders`, {
+            headers: { Authorization: `Bearer ${getCashierToken()}` },
+            cache: 'no-store'
+        });
+        if (res.status === 401) {
+            lockCashier(false);
+            return;
         }
+        const data = await res.json();
+        if (!res.ok) return;
+
+        const latestOrders = Array.isArray(data.orders) ? data.orders : [];
+        if (notifyNew && cashierOrders.length > 0 && latestOrders.length > cashierOrders.length) {
+            showToast(i18nDict[currentLang].toast_new_incoming);
+        }
+
+        cashierOrders = latestOrders;
+        renderCashierOrders();
+    } catch (err) {
+        console.warn('Gagal sinkronisasi pesanan:', err);
     }
-});
+}
 
 function isCashierUnlocked() {
-    return sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1';
+    return Boolean(getCashierToken());
 }
 
 function applyCashierLockState() {
@@ -149,11 +157,17 @@ function applyCashierLockState() {
     const main = document.getElementById('main-content');
     const unlocked = isCashierUnlocked();
 
+    if (pollIntervalId) {
+        clearInterval(pollIntervalId);
+        pollIntervalId = null;
+    }
+
     if (unlocked) {
         lockScreen.classList.add('hidden');
         header.classList.remove('hidden');
         main.classList.remove('hidden');
-        syncOrdersFromStorage(false);
+        syncOrdersFromDatabase(false);
+        pollIntervalId = setInterval(() => syncOrdersFromDatabase(true), 10000);
     } else {
         lockScreen.classList.remove('hidden');
         header.classList.add('hidden');
@@ -167,32 +181,43 @@ function applyCashierLockState() {
     safeCreateIcons();
 }
 
-function unlockCashier(event) {
+async function unlockCashier(event) {
     event.preventDefault();
     const pinInput = document.getElementById('kasir-pin-input');
     const errorEl = document.getElementById('kasir-pin-error');
     const enteredPin = (pinInput.value || '').trim();
 
-    if (enteredPin === CASHIER_PIN) {
-        sessionStorage.setItem(SESSION_UNLOCK_KEY, '1');
+    try {
+        const res = await fetch(`${API_BASE}/auth`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'cashier', pin: enteredPin })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.token) {
+            throw new Error(data.error || i18nDict[currentLang].lock_error);
+        }
+
+        sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         errorEl.classList.add('hidden');
         pinInput.classList.remove('border-terracotta-600');
         applyCashierLockState();
         showToast(i18nDict[currentLang].toast_unlocked);
-    } else {
-        errorEl.textContent = i18nDict[currentLang].lock_error;
+    } catch (err) {
+        errorEl.textContent = err.message || i18nDict[currentLang].lock_error;
         errorEl.classList.remove('hidden');
         pinInput.classList.add('border-terracotta-600');
         pinInput.select();
     }
 }
 
-function lockCashier() {
-    sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+function lockCashier(notify = true) {
+    sessionStorage.removeItem(SESSION_TOKEN_KEY);
+    cashierOrders = [];
     closeQrisModal();
     closeWalkInModal();
     applyCashierLockState();
-    showToast(i18nDict[currentLang].toast_locked);
+    if (notify) showToast(i18nDict[currentLang].toast_locked);
 }
 
 function togglePinVisibility() {
@@ -246,29 +271,46 @@ function filterCashierOrders(filter) {
     renderCashierOrders();
 }
 
+async function updateOrderStatus(orderId, status, toastKey) {
+    try {
+        const res = await fetch(`${API_BASE}/orders`, {
+            method: 'PATCH',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ id: orderId, status })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.order) throw new Error(data.error || 'Gagal memperbarui status.');
+
+        const idx = cashierOrders.findIndex(o => o.id === orderId);
+        if (idx !== -1) cashierOrders[idx] = data.order;
+        renderCashierOrders();
+        showToast(i18nDict[currentLang][toastKey].replace('{code}', data.order.code));
+    } catch (err) {
+        showToast(err.message || 'Gagal memperbarui pesanan.');
+    }
+}
+
 function markOrderPaid(orderId) {
-    const order = cashierOrders.find(o => o.id === orderId);
-    if (!order) return;
-    order.status = 'paid';
-    saveOrdersToStorage();
-    renderCashierOrders();
-    showToast(i18nDict[currentLang].toast_pos_paid.replace('{code}', order.code));
+    updateOrderStatus(orderId, 'paid', 'toast_pos_paid');
 }
 
 function markOrderServed(orderId) {
-    const order = cashierOrders.find(o => o.id === orderId);
-    if (!order) return;
-    order.status = 'done';
-    saveOrdersToStorage();
-    renderCashierOrders();
-    showToast(i18nDict[currentLang].toast_pos_done.replace('{code}', order.code));
+    updateOrderStatus(orderId, 'done', 'toast_pos_done');
 }
 
-function clearCompletedOrders() {
-    cashierOrders = cashierOrders.filter(o => o.status !== 'done');
-    saveOrdersToStorage();
-    renderCashierOrders();
-    showToast(i18nDict[currentLang].toast_cleared);
+async function clearCompletedOrders() {
+    try {
+        const res = await fetch(`${API_BASE}/orders`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${getCashierToken()}` }
+        });
+        if (!res.ok) throw new Error('Gagal membersihkan pesanan selesai.');
+        cashierOrders = cashierOrders.filter(o => o.status !== 'done');
+        renderCashierOrders();
+        showToast(i18nDict[currentLang].toast_cleared);
+    } catch (err) {
+        showToast(err.message || 'Gagal membersihkan pesanan.');
+    }
 }
 
 function openQrisModal(orderId) {
@@ -311,7 +353,7 @@ function closeWalkInModal() {
     modal.classList.remove('flex');
 }
 
-function submitWalkInOrder(e) {
+async function submitWalkInOrder(e) {
     e.preventDefault();
     const customer = document.getElementById('walkin-customer').value.trim();
     const [itemName, priceStr] = document.getElementById('walkin-menu').value.split('|');
@@ -319,31 +361,31 @@ function submitWalkInOrder(e) {
     const method = document.getElementById('walkin-method').value;
     const unitPrice = parseInt(priceStr, 10);
 
-    const orderCode = `ARN-${String(orderSequence).padStart(3, '0')}`;
-    orderSequence += 1;
+    try {
+        const res = await fetch(`${API_BASE}/orders`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({
+                customer,
+                items: [{ name: itemName, price: unitPrice, qty }],
+                total: unitPrice * qty,
+                method,
+                source: 'kasir'
+            })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.order) throw new Error(data.error || 'Gagal menyimpan pesanan.');
 
-    const now = new Date();
-    const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        cashierOrders.unshift(data.order);
+        renderCashierOrders();
 
-    const newOrder = {
-        id: Date.now(),
-        code: orderCode,
-        customer,
-        items: [{ name: itemName, price: unitPrice, qty }],
-        total: unitPrice * qty,
-        method,
-        status: 'unpaid',
-        time: timeStr
-    };
-
-    cashierOrders.unshift(newOrder);
-    saveOrdersToStorage();
-    renderCashierOrders();
-
-    document.getElementById('walkin-customer').value = '';
-    document.getElementById('walkin-qty').value = '1';
-    closeWalkInModal();
-    showToast(i18nDict[currentLang].toast_new_incoming);
+        document.getElementById('walkin-customer').value = '';
+        document.getElementById('walkin-qty').value = '1';
+        closeWalkInModal();
+        showToast(i18nDict[currentLang].toast_new_incoming);
+    } catch (err) {
+        showToast(err.message || 'Gagal menyimpan pesanan.');
+    }
 }
 
 function renderCashierOrders() {

@@ -1,11 +1,5 @@
-const STORAGE_CONTENT_KEY = 'aruna_site_content_v1';
-const STORAGE_ORDERS_KEY = 'aruna_pos_orders_v1';
+const API_BASE = '/api';
 const SESSION_ADMIN_KEY = 'aruna_admin_session_v1';
-const ADMIN_CREDENTIALS = {
-    owner: 'arunaowner2026',
-    manager: 'arunamanager2026'
-};
-const CASHIER_PIN = '123456';
 
 const CATEGORY_LABELS = {
     creamy: 'Creamy Series',
@@ -91,33 +85,77 @@ const DEFAULT_CONTENT = {
     updatedAt: null
 };
 
-let siteContent = loadSiteContent();
+let siteContent = structuredClone(DEFAULT_CONTENT);
+let unpaidOrderCount = 0;
 
-function loadSiteContent() {
-    try {
-        const raw = localStorage.getItem(STORAGE_CONTENT_KEY);
-        if (!raw) return structuredClone(DEFAULT_CONTENT);
-        const parsed = JSON.parse(raw);
-        return {
-            hero: { ...DEFAULT_CONTENT.hero, ...(parsed.hero || {}) },
-            about: { ...DEFAULT_CONTENT.about, ...(parsed.about || {}) },
-            gallery: Array.isArray(parsed.gallery) && parsed.gallery.length === 4
-                ? DEFAULT_CONTENT.gallery.map((defItem, idx) => ({ ...defItem, ...(parsed.gallery[idx] || {}) }))
-                : structuredClone(DEFAULT_CONTENT.gallery),
-            location: { ...DEFAULT_CONTENT.location, ...(parsed.location || {}) },
-            menu: Array.isArray(parsed.menu) && parsed.menu.length > 0 ? parsed.menu : structuredClone(DEFAULT_CONTENT.menu),
-            updatedAt: parsed.updatedAt || null
-        };
-    } catch {
-        return structuredClone(DEFAULT_CONTENT);
-    }
+function getAdminAuthHeaders() {
+    const session = getAdminSession();
+    return {
+        'Content-Type': 'application/json',
+        Authorization: session ? `Bearer ${session.token}` : ''
+    };
 }
 
-function persistSiteContent(message) {
-    siteContent.updatedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-    localStorage.setItem(STORAGE_CONTENT_KEY, JSON.stringify(siteContent));
+async function loadSiteContentFromDatabase() {
+    try {
+        const [contentRes, ordersRes] = await Promise.all([
+            fetch(`${API_BASE}/content`, { cache: 'no-store' }),
+            fetch(`${API_BASE}/orders`, { headers: getAdminAuthHeaders(), cache: 'no-store' })
+        ]);
+
+        if (contentRes.ok) {
+            const parsed = await contentRes.json();
+            siteContent = {
+                hero: { ...DEFAULT_CONTENT.hero, ...(parsed.hero || {}) },
+                about: { ...DEFAULT_CONTENT.about, ...(parsed.about || {}) },
+                gallery: Array.isArray(parsed.gallery) && parsed.gallery.length === 4
+                    ? DEFAULT_CONTENT.gallery.map((defItem, idx) => ({ ...defItem, ...(parsed.gallery[idx] || {}) }))
+                    : structuredClone(DEFAULT_CONTENT.gallery),
+                location: { ...DEFAULT_CONTENT.location, ...(parsed.location || {}) },
+                menu: Array.isArray(parsed.menu) && parsed.menu.length > 0 ? parsed.menu : structuredClone(DEFAULT_CONTENT.menu),
+                updatedAt: parsed.updatedAt
+                    ? new Date(parsed.updatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+                    : null
+            };
+        }
+
+        if (ordersRes.ok) {
+            const ordersData = await ordersRes.json();
+            const orders = Array.isArray(ordersData.orders) ? ordersData.orders : [];
+            unpaidOrderCount = orders.filter(o => o.status === 'unpaid').length;
+        }
+    } catch (err) {
+        console.warn('Gagal memuat data dari database:', err);
+    }
+
+    populateForms();
+    renderAdminMenuList();
     updateSummaryStats();
-    showToast(message);
+}
+
+async function persistSiteSettings(payload, message) {
+    try {
+        const res = await fetch(`${API_BASE}/content`, {
+            method: 'PUT',
+            headers: getAdminAuthHeaders(),
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.status === 401 || res.status === 403) {
+            lockAdmin();
+            return;
+        }
+        if (!res.ok) throw new Error(data.error || 'Gagal menyimpan perubahan ke database.');
+
+        siteContent.updatedAt = new Date(data.updatedAt || Date.now()).toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        updateSummaryStats();
+        showToast(message);
+    } catch (err) {
+        showToast(err.message || 'Gagal menyimpan perubahan.');
+    }
 }
 
 function safeCreateIcons() {
@@ -135,8 +173,7 @@ function updateSummaryStats() {
     const uniqueCategories = new Set(siteContent.menu.map(item => item.category));
     document.getElementById('stat-category-count').textContent = uniqueCategories.size;
 
-    const orders = JSON.parse(localStorage.getItem(STORAGE_ORDERS_KEY) || '[]');
-    const unpaidCount = orders.filter(o => o.status === 'unpaid').length;
+    const unpaidCount = unpaidOrderCount;
     document.getElementById('stat-unpaid-orders').textContent = unpaidCount;
 
     const badge = document.getElementById('admin-cashier-badge');
@@ -205,7 +242,7 @@ function switchAdminTab(tabName) {
     });
 }
 
-function saveHeroAndAbout(event) {
+async function saveHeroAndAbout(event) {
     event.preventDefault();
     siteContent.hero.titleId = document.getElementById('input-hero-title-id').value.trim();
     siteContent.hero.subtitleId = document.getElementById('input-hero-subtitle-id').value.trim();
@@ -221,7 +258,10 @@ function saveHeroAndAbout(event) {
     siteContent.about.image1Url = document.getElementById('input-about-img-1').value.trim();
     siteContent.about.image2Url = document.getElementById('input-about-img-2').value.trim();
 
-    persistSiteContent('Konten Hero, Tentang Kami & Foto berhasil disimpan ke landing page.');
+    await persistSiteSettings(
+        { hero: siteContent.hero, about: siteContent.about },
+        'Konten Hero, Tentang Kami & Foto berhasil disimpan ke database.'
+    );
 }
 
 function renderAdminGalleryGrid() {
@@ -263,7 +303,7 @@ function renderAdminGalleryGrid() {
     `).join('');
 }
 
-function saveGallerySettings(event) {
+async function saveGallerySettings(event) {
     event.preventDefault();
     siteContent.gallery = siteContent.gallery.map((item, idx) => ({
         ...item,
@@ -273,11 +313,14 @@ function saveGallerySettings(event) {
         descId: document.getElementById(`input-gal-desc-${idx}`).value.trim()
     }));
 
-    persistSiteContent('Foto & konten Galeri Suasana berhasil diperbarui.');
+    await persistSiteSettings(
+        { gallery: siteContent.gallery },
+        'Foto & konten Galeri Suasana berhasil diperbarui di database.'
+    );
     renderAdminGalleryGrid();
 }
 
-function saveLocationSettings(event) {
+async function saveLocationSettings(event) {
     event.preventDefault();
     siteContent.location.address = document.getElementById('input-loc-address').value.trim();
     siteContent.location.weekdaysHours = document.getElementById('input-loc-weekdays').value.trim();
@@ -285,7 +328,10 @@ function saveLocationSettings(event) {
     siteContent.location.mapsUrl = document.getElementById('input-loc-maps').value.trim();
     siteContent.location.whatsappNumber = document.getElementById('input-loc-wa').value.trim();
 
-    persistSiteContent('Informasi Lokasi, Jam Buka & WhatsApp berhasil diperbarui.');
+    await persistSiteSettings(
+        { location: siteContent.location },
+        'Informasi Lokasi, Jam Buka & WhatsApp berhasil diperbarui di database.'
+    );
 }
 
 function renderAdminMenuList() {
@@ -372,7 +418,7 @@ function closeMenuModal() {
     modal.classList.remove('flex');
 }
 
-function saveMenuItem(event) {
+async function saveMenuItem(event) {
     event.preventDefault();
     const idRaw = document.getElementById('edit-menu-id').value;
     const name = document.getElementById('edit-menu-name').value.trim();
@@ -390,58 +436,94 @@ function saveMenuItem(event) {
     const hotPrice = Number.isFinite(hotVal) && hotVal > 0 ? hotVal : null;
     const icePrice = Number.isFinite(iceVal) && iceVal > 0 ? iceVal : null;
 
-    if (idRaw) {
-        const id = parseInt(idRaw, 10);
-        const idx = siteContent.menu.findIndex(m => m.id === id);
-        if (idx !== -1) {
-            siteContent.menu[idx] = {
-                ...siteContent.menu[idx],
-                name,
-                category,
-                categoryLabel: CATEGORY_LABELS[category] || category,
-                hotPrice,
-                icePrice,
-                description: { id: desc, en: desc },
-                image
-            };
-        }
-        persistSiteContent(`Menu "${name}" berhasil diperbarui.`);
-    } else {
-        const nextId = siteContent.menu.reduce((max, m) => Math.max(max, m.id), 0) + 1;
-        siteContent.menu.unshift({
-            id: nextId,
-            name,
-            category,
-            categoryLabel: CATEGORY_LABELS[category] || category,
-            hotPrice,
-            icePrice,
-            badge: null,
-            badgeColor: '',
-            description: { id: desc, en: desc },
-            image
-        });
-        persistSiteContent(`Menu baru "${name}" ditambahkan.`);
-    }
+    try {
+        if (idRaw) {
+            const id = parseInt(idRaw, 10);
+            const res = await fetch(`${API_BASE}/menu`, {
+                method: 'PUT',
+                headers: getAdminAuthHeaders(),
+                body: JSON.stringify({
+                    id,
+                    name,
+                    category,
+                    categoryLabel: CATEGORY_LABELS[category] || category,
+                    hotPrice,
+                    icePrice,
+                    description: { id: desc, en: desc },
+                    image
+                })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.item) throw new Error(data.error || 'Gagal memperbarui menu.');
 
-    closeMenuModal();
-    renderAdminMenuList();
+            const idx = siteContent.menu.findIndex(m => m.id === id);
+            if (idx !== -1) siteContent.menu[idx] = data.item;
+            showToast(`Menu "${name}" berhasil diperbarui di database.`);
+        } else {
+            const res = await fetch(`${API_BASE}/menu`, {
+                method: 'POST',
+                headers: getAdminAuthHeaders(),
+                body: JSON.stringify({
+                    name,
+                    category,
+                    categoryLabel: CATEGORY_LABELS[category] || category,
+                    hotPrice,
+                    icePrice,
+                    description: { id: desc, en: desc },
+                    image
+                })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.item) throw new Error(data.error || 'Gagal menambah menu.');
+
+            siteContent.menu.unshift(data.item);
+            showToast(`Menu baru "${name}" ditambahkan ke database.`);
+        }
+
+        closeMenuModal();
+        renderAdminMenuList();
+        updateSummaryStats();
+    } catch (err) {
+        showToast(err.message || 'Gagal menyimpan menu.');
+    }
 }
 
-function deleteMenuItem(itemId) {
+async function deleteMenuItem(itemId) {
     const item = siteContent.menu.find(m => m.id === itemId);
     if (!item) return;
-    siteContent.menu = siteContent.menu.filter(m => m.id !== itemId);
-    persistSiteContent(`Menu "${item.name}" dihapus.`);
-    renderAdminMenuList();
+
+    try {
+        const res = await fetch(`${API_BASE}/menu?id=${encodeURIComponent(itemId)}`, {
+            method: 'DELETE',
+            headers: { Authorization: getAdminAuthHeaders().Authorization }
+        });
+        if (!res.ok) throw new Error('Gagal menghapus menu dari database.');
+
+        siteContent.menu = siteContent.menu.filter(m => m.id !== itemId);
+        renderAdminMenuList();
+        updateSummaryStats();
+        showToast(`Menu "${item.name}" dihapus dari database.`);
+    } catch (err) {
+        showToast(err.message || 'Gagal menghapus menu.');
+    }
 }
 
-function resetAllContent() {
-    localStorage.removeItem(STORAGE_CONTENT_KEY);
-    siteContent = structuredClone(DEFAULT_CONTENT);
+async function resetAllContent() {
+    siteContent.hero = structuredClone(DEFAULT_CONTENT.hero);
+    siteContent.about = structuredClone(DEFAULT_CONTENT.about);
+    siteContent.gallery = structuredClone(DEFAULT_CONTENT.gallery);
+    siteContent.location = structuredClone(DEFAULT_CONTENT.location);
+
+    await persistSiteSettings(
+        {
+            hero: siteContent.hero,
+            about: siteContent.about,
+            gallery: siteContent.gallery,
+            location: siteContent.location
+        },
+        'Konten Hero, Tentang Kami, Galeri & Lokasi dikembalikan ke default.'
+    );
     populateForms();
-    renderAdminMenuList();
-    updateSummaryStats();
-    showToast('Semua konten dikembalikan ke pengaturan default.');
 }
 
 let toastTimeout;
@@ -457,12 +539,6 @@ function showToast(msg) {
     }, 3000);
 }
 
-window.addEventListener('storage', (e) => {
-    if (e.key === STORAGE_ORDERS_KEY) {
-        updateSummaryStats();
-    }
-});
-
 document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     const modal = document.getElementById('menu-editor-modal');
@@ -474,7 +550,7 @@ function getAdminSession() {
         const raw = sessionStorage.getItem(SESSION_ADMIN_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (parsed && (parsed.role === 'owner' || parsed.role === 'manager')) {
+        if (parsed && parsed.token && (parsed.role === 'owner' || parsed.role === 'manager')) {
             return parsed;
         }
         return null;
@@ -497,9 +573,7 @@ function applyAdminLockState() {
         if (roleBadge) {
             roleBadge.textContent = session.role === 'owner' ? 'Owner' : 'Manager';
         }
-        populateForms();
-        renderAdminMenuList();
-        updateSummaryStats();
+        loadSiteContentFromDatabase();
     } else {
         lockScreen.classList.remove('hidden');
         header.classList.add('hidden');
@@ -513,7 +587,7 @@ function applyAdminLockState() {
     safeCreateIcons();
 }
 
-function unlockAdmin(event) {
+async function unlockAdmin(event) {
     event.preventDefault();
     const roleSelect = document.getElementById('admin-role-select');
     const pwInput = document.getElementById('admin-password-input');
@@ -521,22 +595,24 @@ function unlockAdmin(event) {
     const role = roleSelect.value;
     const entered = (pwInput.value || '').trim();
 
-    if (entered === CASHIER_PIN) {
-        errorEl.textContent = 'Akses ditolak: PIN Kasir tidak memiliki izin ke Admin Dashboard (khusus Manager / Owner).';
-        errorEl.classList.remove('hidden');
-        pwInput.classList.add('border-terracotta-600');
-        pwInput.select();
-        return;
-    }
+    try {
+        const res = await fetch(`${API_BASE}/auth`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'admin', role, password: entered })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.token) {
+            throw new Error(data.error || 'Password salah untuk peran yang dipilih.');
+        }
 
-    if (ADMIN_CREDENTIALS[role] && entered === ADMIN_CREDENTIALS[role]) {
-        sessionStorage.setItem(SESSION_ADMIN_KEY, JSON.stringify({ role }));
+        sessionStorage.setItem(SESSION_ADMIN_KEY, JSON.stringify({ role: data.role, token: data.token }));
         errorEl.classList.add('hidden');
         pwInput.classList.remove('border-terracotta-600');
         applyAdminLockState();
-        showToast(`Selamat datang, ${role === 'owner' ? 'Owner' : 'Manager'}.`);
-    } else {
-        errorEl.textContent = 'Password salah untuk peran yang dipilih. Silakan coba lagi.';
+        showToast(`Selamat datang, ${data.role === 'owner' ? 'Owner' : 'Manager'}.`);
+    } catch (err) {
+        errorEl.textContent = err.message || 'Password salah untuk peran yang dipilih. Silakan coba lagi.';
         errorEl.classList.remove('hidden');
         pwInput.classList.add('border-terracotta-600');
         pwInput.select();
