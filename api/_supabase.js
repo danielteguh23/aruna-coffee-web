@@ -1,8 +1,11 @@
 const crypto = require('crypto');
 
 function getSupabaseConfig() {
-    const url = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+    const url = (process.env.SUPABASE_URL || '')
+        .trim()
+        .replace(/\/rest\/v1\/?$/i, '')
+        .replace(/\/+$/, '');
+    const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
     if (!url || !serviceKey) {
         const err = new Error('SUPABASE_URL atau SUPABASE_SERVICE_ROLE_KEY belum dikonfigurasi di Environment Variables.');
         err.statusCode = 500;
