@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Aruna Coffee Gunung Menir</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/js/tailwind-config.js"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body class="bg-cream-100 text-coffee-900 font-sans antialiased selection:bg-olive-700 selection:text-cream-50 min-h-screen">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-olive-700 focus:text-cream-50 focus:font-semibold">Langsung ke editor konten</a>
+
+    <header class="bg-coffee-950 text-cream-50 border-b border-cream-200/10 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-olive-700 border border-cream-100/40 flex items-center justify-center text-cream-50">
+                    <i data-lucide="sliders-horizontal" class="w-5 h-5" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl sm:text-2xl font-bold text-cream-50 leading-none">Admin Dashboard | Aruna Coffee</h1>
+                    <p class="text-xs text-cream-200/80 mt-1 hidden sm:block">Kelola konten landing page, daftar menu, dan akses Kasir POS</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <a href="kasir.html" class="relative inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-gold-400 hover:bg-gold-500 text-coffee-950 text-xs font-bold transition">
+                    <i data-lucide="monitor" class="w-4 h-4" aria-hidden="true"></i>
+                    <span>Buka Kasir POS</span>
+                    <span id="admin-cashier-badge" class="hidden px-1.5 py-0.5 rounded-full bg-terracotta-600 text-cream-50 text-[10px] font-bold leading-none">0</span>
+                </a>
+
+                <a href="index.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-coffee-800 hover:bg-coffee-700 text-cream-100 text-xs font-semibold border border-cream-200/15 transition">
+                    <i data-lucide="external-link" class="w-4 h-4 text-gold-400" aria-hidden="true"></i>
+                    <span class="hidden md:inline">Lihat Landing Page</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <!-- Ringkasan Data Nyata (R-17) -->
+        <section aria-label="Ringkasan Data Operasional" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-5 rounded-2xl bg-cream-50 border border-cream-300">
+                <p class="text-xs font-semibold text-coffee-700 uppercase tracking-wider">Total Item Menu</p>
+                <p id="stat-menu-count" class="font-serif text-3xl sm:text-4xl font-bold text-coffee-900 mt-1">0</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-cream-50 border border-cream-300">
+                <p class="text-xs font-semibold text-coffee-700 uppercase tracking-wider">Kategori Aktif</p>
+                <p id="stat-category-count" class="font-serif text-3xl sm:text-4xl font-bold text-olive-800 mt-1">0</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-cream-50 border border-cream-300">
+                <p class="text-xs font-semibold text-terracotta-600 uppercase tracking-wider">Antrean Belum Bayar</p>
+                <p id="stat-unpaid-orders" class="font-serif text-3xl sm:text-4xl font-bold text-terracotta-600 mt-1">0</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-coffee-900 text-cream-50">
+                <p class="text-xs font-semibold text-cream-200/80 uppercase tracking-wider">Status Sinkronisasi</p>
+                <p id="stat-last-saved" class="font-serif text-xl sm:text-2xl font-bold text-gold-400 mt-2">Default Bawaan</p>
+            </div>
+        </section>
+
+        <!-- Navigasi Tab Editor -->
+        <div role="tablist" aria-label="Bagian Konten Landing Page" class="flex flex-wrap items-center gap-2 border-b border-cream-300 pb-4">
+            <button type="button" role="tab" aria-selected="true" aria-controls="panel-hero" id="tab-hero" onclick="switchAdminTab('hero')" class="admin-tab-btn px-5 py-2.5 min-h-[44px] rounded-xl text-sm font-bold bg-olive-700 text-cream-50 transition">
+                Hero &amp; Cerita Kedai
+            </button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="panel-menu" id="tab-menu" onclick="switchAdminTab('menu')" class="admin-tab-btn px-5 py-2.5 min-h-[44px] rounded-xl text-sm font-bold bg-cream-50 text-coffee-900 border border-cream-300 hover:bg-cream-200 transition">
+                Kelola Menu
+            </button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="panel-location" id="tab-location" onclick="switchAdminTab('location')" class="admin-tab-btn px-5 py-2.5 min-h-[44px] rounded-xl text-sm font-bold bg-cream-50 text-coffee-900 border border-cream-300 hover:bg-cream-200 transition">
+                Lokasi, Jam &amp; WhatsApp
+            </button>
+
+            <button type="button" onclick="resetAllContent()" class="ml-auto inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-cream-200 hover:bg-cream-300 text-coffee-900 text-xs font-semibold transition">
+                <i data-lucide="rotate-ccw" class="w-4 h-4" aria-hidden="true"></i>
+                <span>Reset ke Default</span>
+            </button>
+        </div>
+
+        <!-- PANEL 1: HERO & CERITA -->
+        <section id="panel-hero" role="tabpanel" aria-labelledby="tab-hero" class="space-y-6">
+            <form id="hero-about-form" onsubmit="saveHeroAndAbout(event)" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="p-6 rounded-2xl bg-cream-50 border border-cream-300 space-y-4">
+                    <h2 class="font-serif text-2xl font-bold text-coffee-900">Bagian Hero Utama</h2>
+
+                    <div>
+                        <label for="input-hero-title-id" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Judul Hero (Bahasa Indonesia)</label>
+                        <input type="text" id="input-hero-title-id" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                    </div>
+
+                    <div>
+                        <label for="input-hero-subtitle-id" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Subjudul Hero (Bahasa Indonesia)</label>
+                        <textarea id="input-hero-subtitle-id" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="input-hero-image" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">URL Gambar Latar Hero</label>
+                        <input type="url" id="input-hero-image" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="input-stat-beans" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Highlight 1</label>
+                            <input type="text" id="input-stat-beans" required class="w-full px-3 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                        </div>
+                        <div>
+                            <label for="input-stat-air" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Highlight 2</label>
+                            <input type="text" id="input-stat-air" required class="w-full px-3 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                        </div>
+                        <div>
+                            <label for="input-stat-social" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Highlight 3</label>
+                            <input type="text" id="input-stat-social" required class="w-full px-3 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-cream-50 border border-cream-300 space-y-4 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <h2 class="font-serif text-2xl font-bold text-coffee-900">Bagian Cerita &amp; Filosofi</h2>
+
+                        <div>
+                            <label for="input-about-quote" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Kutipan Kartu Hijau</label>
+                            <input type="text" id="input-about-quote" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                        </div>
+
+                        <div>
+                            <label for="input-about-title" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Judul Bagian Tentang Kami</label>
+                            <input type="text" id="input-about-title" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                        </div>
+
+                        <div>
+                            <label for="input-about-p1" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Paragraf Utama</label>
+                            <textarea id="input-about-p1" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900"></textarea>
+                        </div>
+
+                        <div>
+                            <label for="input-about-p2" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Paragraf Kemitraan Petani</label>
+                            <textarea id="input-about-p2" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900"></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-5 min-h-[44px] rounded-xl bg-olive-700 hover:bg-olive-800 text-cream-50 font-bold text-sm transition flex items-center justify-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
+                        <span>Simpan Perubahan Hero &amp; Cerita</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- PANEL 2: KELOLA MENU -->
+        <section id="panel-menu" role="tabpanel" aria-labelledby="tab-menu" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3 flex-1">
+                    <div class="flex-1 min-w-[220px] max-w-sm">
+                        <label for="menu-search" class="sr-only">Cari nama menu</label>
+                        <input type="search" id="menu-search" oninput="renderAdminMenuList()" placeholder="Cari nama menu..." class="w-full px-4 py-2.5 min-h-[44px] rounded-xl bg-cream-50 border border-cream-300 text-sm text-coffee-900">
+                    </div>
+                    <div>
+                        <label for="menu-category-filter" class="sr-only">Filter kategori</label>
+                        <select id="menu-category-filter" onchange="renderAdminMenuList()" class="px-4 py-2.5 min-h-[44px] rounded-xl bg-cream-50 border border-cream-300 text-sm text-coffee-900">
+                            <option value="all">Semua Kategori</option>
+                            <option value="creamy">Creamy Series</option>
+                            <option value="manual">Manual Brew</option>
+                            <option value="mocktail">Mocktail Coffee</option>
+                            <option value="espresso">Espresso Based</option>
+                            <option value="non-coffee">Non Coffee</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" onclick="openMenuModal()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-olive-700 hover:bg-olive-800 text-cream-50 text-sm font-bold transition">
+                    <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                    <span>Tambah Menu Baru</span>
+                </button>
+            </div>
+
+            <div id="admin-menu-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- PANEL 3: LOKASI, JAM & WHATSAPP -->
+        <section id="panel-location" role="tabpanel" aria-labelledby="tab-location" class="hidden">
+            <form id="location-form" onsubmit="saveLocationSettings(event)" class="max-w-2xl p-6 rounded-2xl bg-cream-50 border border-cream-300 space-y-5">
+                <h2 class="font-serif text-2xl font-bold text-coffee-900">Informasi Lokasi, Jam Buka &amp; WhatsApp</h2>
+
+                <div>
+                    <label for="input-loc-address" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Alamat Lengkap Kedai</label>
+                    <textarea id="input-loc-address" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="input-loc-weekdays" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Jam Buka Senin - Jumat</label>
+                        <input type="text" id="input-loc-weekdays" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                    </div>
+                    <div>
+                        <label for="input-loc-weekend" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Jam Buka Sabtu - Minggu</label>
+                        <input type="text" id="input-loc-weekend" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="input-loc-maps" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Tautan Google Maps</label>
+                    <input type="url" id="input-loc-maps" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                </div>
+
+                <div>
+                    <label for="input-loc-wa" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Nomor WhatsApp Kedai (format 628...)</label>
+                    <input type="text" id="input-loc-wa" required pattern="[0-9]{10,15}" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                </div>
+
+                <button type="submit" class="w-full py-3.5 px-5 min-h-[44px] rounded-xl bg-olive-700 hover:bg-olive-800 text-cream-50 font-bold text-sm transition flex items-center justify-center gap-2">
+                    <i data-lucide="save" class="w-4 h-4" aria-hidden="true"></i>
+                    <span>Simpan Informasi Lokasi &amp; WhatsApp</span>
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <!-- MODAL TAMBAH / EDIT MENU -->
+    <div id="menu-editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-coffee-950/85 p-4" role="dialog" aria-modal="true" aria-labelledby="menu-modal-title">
+        <div class="max-w-lg w-full rounded-2xl bg-cream-50 text-coffee-900 border border-cream-300 shadow-2xl overflow-hidden">
+            <div class="p-5 bg-coffee-900 text-cream-50 flex items-center justify-between">
+                <h3 id="menu-modal-title" class="font-serif text-2xl font-bold">Tambah Menu Baru</h3>
+                <button type="button" onclick="closeMenuModal()" aria-label="Tutup modal menu" class="p-2 min-w-[44px] min-h-[44px] rounded-xl bg-cream-50/15 hover:bg-cream-50/25 text-cream-50 transition flex items-center justify-center">
+                    <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveMenuItem(event)" class="p-6 space-y-4">
+                <input type="hidden" id="edit-menu-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="edit-menu-name" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Nama Menu *</label>
+                        <input type="text" id="edit-menu-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                    </div>
+                    <div>
+                        <label for="edit-menu-category" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Kategori *</label>
+                        <select id="edit-menu-category" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                            <option value="creamy">Creamy Series</option>
+                            <option value="manual">Manual Brew</option>
+                            <option value="mocktail">Mocktail Coffee</option>
+                            <option value="espresso">Espresso Based</option>
+                            <option value="non-coffee">Non Coffee</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="edit-menu-hot" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Harga Hot (Rp, kosongkan jika tidak ada)</label>
+                        <input type="number" id="edit-menu-hot" min="0" step="1000" placeholder="25000" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                    </div>
+                    <div>
+                        <label for="edit-menu-ice" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Harga Ice (Rp, kosongkan jika tidak ada)</label>
+                        <input type="number" id="edit-menu-ice" min="0" step="1000" placeholder="28000" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="edit-menu-desc" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Deskripsi Singkat *</label>
+                    <textarea id="edit-menu-desc" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900"></textarea>
+                </div>
+
+                <div>
+                    <label for="edit-menu-image" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">URL Foto Menu *</label>
+                    <input type="url" id="edit-menu-image" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeMenuModal()" class="flex-1 py-3 px-4 min-h-[44px] rounded-xl bg-cream-200 hover:bg-cream-300 text-coffee-900 font-semibold text-sm transition">Batal</button>
+                    <button type="submit" class="flex-1 py-3 px-4 min-h-[44px] rounded-xl bg-olive-700 hover:bg-olive-800 text-cream-50 font-bold text-sm transition">Simpan Menu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-notification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 px-5 py-3.5 rounded-xl bg-coffee-900 text-cream-50 border border-olive-500/50 shadow-2xl text-sm font-medium" role="status" aria-live="polite">
+        <i data-lucide="check-circle-2" class="w-5 h-5 text-gold-400 shrink-0" aria-hidden="true"></i>
+        <span id="toast-message">Perubahan disimpan</span>
+    </div>
+
+    <script src="assets/js/admin.js"></script>
+</body>
+</html>

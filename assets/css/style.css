@@ -1,0 +1,98 @@
+/* ==========================================================================
+   Aruna Coffee Gunung Menir — Custom Stylesheet
+   Palette: Coffee (#2C1E16), Cream (#FDFAE6), Olive (#5C7333), Gold (#D9A75A)
+   ========================================================================== */
+
+:root {
+    --color-coffee-950: #1D130D;
+    --color-coffee-900: #2C1E16;
+    --color-cream-100: #FDFAE6;
+    --color-olive-700: #5C7333;
+    --color-gold-400: #D9A75A;
+}
+
+/* Smooth Scrolling & Custom Scrollbar */
+html {
+    scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #F5EED0;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #5C7333;
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #475926;
+}
+
+/* Animasi Toast Notifikasi */
+@keyframes slideUpFade {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 16px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+#toast-notification:not(.hidden) {
+    animation: slideUpFade 0.25s ease-out forwards;
+}
+
+/* Transisi Halus Kartu & Tombol */
+.menu-filter-btn,
+.pos-filter-btn {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Base-layer Interaction Affordances (R-39) */
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]),
+[role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled,
+[aria-disabled="true"] {
+    cursor: not-allowed;
+}
+
+/* Visible Keyboard Focus Indicator (R-32) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid #D9A75A;
+    outline-offset: 2px;
+}
+
+/* Respect Reduced Motion Preference (R-39) */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

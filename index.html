@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aruna Coffee Gunung Menir | Where Coffee Meets Nature</title>
+    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    <!-- Tailwind CSS & Konfigurasi Tema -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/js/tailwind-config.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body class="bg-cream-100 text-coffee-900 font-sans antialiased selection:bg-olive-700 selection:text-cream-50 overflow-x-hidden">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-olive-700 focus:text-cream-50 focus:font-semibold">Langsung ke konten utama</a>
+
+    <!-- ==================== 1. NAVBAR RESPONSIF ==================== -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-coffee-950/85 backdrop-blur-md border-b border-cream-200/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo Brand Khas Aruna Coffee -->
+                <a href="#beranda" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-full bg-olive-700 border-2 border-cream-100/80 flex items-center justify-center text-cream-100 group-hover:scale-105 transition-transform shadow-md">
+                        <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 3C18.5 3 19.5 5.2 21.8 6.2C24.1 7.2 26.5 6.8 27.8 8.8C29.1 10.8 27.5 13 27.5 15.5C27.5 18 29.1 20.2 27.8 22.2C26.5 24.2 24.1 23.8 21.8 24.8C19.5 25.8 18.5 28 16 28C13.5 28 12.5 25.8 10.2 24.8C7.9 23.8 5.5 24.2 4.2 22.2C2.9 20.2 4.5 18 4.5 15.5C4.5 13 2.9 10.8 4.2 8.8C5.5 6.8 7.9 7.2 10.2 6.2C12.5 5.2 13.5 3 16 3Z" stroke-linejoin="round"/>
+                            <ellipse cx="16" cy="15.5" rx="4.5" ry="6.5" transform="rotate(-25 16 15.5)" fill="currentColor" fill-opacity="0.25"/>
+                            <path d="M13.5 10.5C16.5 13.5 15.5 17.5 18.5 20.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-serif text-xl sm:text-2xl font-bold tracking-wide text-cream-50 block leading-none">aruna coffee</span>
+                        <span class="text-[11px] uppercase tracking-[0.2em] text-olive-500 font-semibold block mt-1">Gunung Menir</span>
+                    </div>
+                </a>
+
+                <!-- Navigasi Desktop -->
+                <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-cream-200">
+                    <a href="#tentang" data-i18n="nav_about" class="hover:text-gold-400 transition-colors">Tentang Kami</a>
+                    <a href="#menu" data-i18n="nav_menu" class="hover:text-gold-400 transition-colors">Our Menu</a>
+                    <a href="#fasilitas" data-i18n="nav_facilities" class="hover:text-gold-400 transition-colors">Suasana &amp; Fasilitas</a>
+                    <a href="#galeri" data-i18n="nav_gallery" class="hover:text-gold-400 transition-colors">Galeri</a>
+                    <a href="#reservasi" data-i18n="nav_reservation" class="hover:text-gold-400 transition-colors">Lokasi &amp; Reservasi</a>
+                </nav>
+
+                <!-- Tombol Bahasa & Keranjang -->
+                <div class="flex items-center gap-2 sm:gap-3">
+
+                    <!-- Switch Bahasa ID / EN -->
+                    <div role="group" aria-label="Pilih Bahasa" class="inline-flex items-center p-1 rounded-full bg-coffee-800/90 border border-cream-200/15 text-xs font-bold">
+                        <button type="button" onclick="setLanguage('id')" id="lang-btn-id" class="px-2.5 py-1 rounded-full bg-olive-700 text-cream-50 transition-all">ID</button>
+                        <button type="button" onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1 rounded-full text-cream-200/75 hover:text-cream-50 transition-all">EN</button>
+                    </div>
+
+                    <!-- Tombol Keranjang Pesanan -->
+                    <button onclick="toggleCartDrawer()" aria-label="Buka Keranjang Pesanan" class="relative p-2.5 rounded-full bg-coffee-800/90 hover:bg-olive-700 text-cream-100 border border-cream-200/15 transition-all">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        <span id="cart-badge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-olive-600 text-white text-xs font-bold flex items-center justify-center shadow">0</span>
+                    </button>
+
+                    <!-- CTA Reservasi Desktop -->
+                    <a href="#reservasi" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-olive-700 hover:bg-olive-800 text-cream-50 text-sm font-semibold shadow-md transition-all">
+                        <span data-i18n="nav_book">Reservasi Meja</span>
+                        <i data-lucide="calendar-check" class="w-4 h-4" aria-hidden="true"></i>
+                    </a>
+
+                    <!-- Tombol Hamburger Mobile -->
+                    <button id="mobile-menu-btn" aria-label="Menu Navigasi" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden p-2.5 min-w-[44px] min-h-[44px] rounded-xl bg-coffee-800 text-cream-100 hover:bg-coffee-700 transition flex items-center justify-center">
+                        <i data-lucide="menu" class="w-6 h-6" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dropdown Menu Mobile -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-coffee-900 border-t border-cream-200/10 px-6 py-6 space-y-4">
+            <a href="#tentang" data-i18n="nav_about" onclick="closeMobileMenu()" class="block text-cream-100 hover:text-gold-400 font-medium py-1">Tentang Kami</a>
+            <a href="#menu" data-i18n="nav_menu" onclick="closeMobileMenu()" class="block text-cream-100 hover:text-gold-400 font-medium py-1">Our Menu</a>
+            <a href="#fasilitas" data-i18n="nav_facilities" onclick="closeMobileMenu()" class="block text-cream-100 hover:text-gold-400 font-medium py-1">Suasana &amp; Fasilitas</a>
+            <a href="#galeri" data-i18n="nav_gallery" onclick="closeMobileMenu()" class="block text-cream-100 hover:text-gold-400 font-medium py-1">Galeri</a>
+            <a href="#reservasi" data-i18n="nav_reservation" onclick="closeMobileMenu()" class="block text-cream-100 hover:text-gold-400 font-medium py-1">Lokasi &amp; Reservasi</a>
+            <div class="pt-3 border-t border-cream-200/10">
+                <a href="#reservasi" onclick="closeMobileMenu()" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-olive-700 text-cream-50 font-semibold">
+                    <span data-i18n="nav_book_now">Reservasi Meja Sekarang</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+    <!-- ==================== 2. HERO SECTION PENUH LAYAR ==================== -->
+    <section id="beranda" class="relative min-h-[85svh] lg:min-h-screen flex items-center justify-center pt-20 overflow-hidden bg-coffee-950">
+        <div class="absolute inset-0 z-0">
+            <img 
+                id="hero-img"
+                src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1920&q=80" 
+                onerror="this.onerror=null;this.src='https://placehold.co/1920x1080/2C1E16/FDFAE6?text=Aruna+Coffee+Gunung+Menir';"
+                alt="Suasana Kedai Kopi Pegunungan Gunung Menir"
+                width="1920"
+                height="1080"
+                fetchpriority="high"
+                class="w-full h-full object-cover object-center opacity-45 scale-105"
+            />
+            <div class="absolute inset-0 bg-gradient-to-b from-coffee-950/85 via-olive-900/65 to-coffee-950"></div>
+        </div>
+
+        <div class="absolute bottom-0 left-0 right-0 z-10 pointer-events-none">
+            <svg class="w-full h-28 sm:h-44 text-cream-100" viewBox="0 0 1440 200" fill="none" preserveAspectRatio="none">
+                <path d="M0 110 C240 50, 480 140, 720 80 C960 20, 1200 110, 1440 65 L1440 200 L0 200 Z" fill="#5C7333" fill-opacity="0.55"/>
+                <path d="M0 135 C360 95, 680 165, 1080 110 C1260 85, 1380 120, 1440 130 L1440 200 L0 200 Z" fill="#FDFAE6" fill-opacity="0.22"/>
+                <path d="M0 155 C320 125, 640 190, 980 145 C1180 120, 1340 155, 1440 165 L1440 200 L0 200 Z" fill="#FDFAE6"/>
+            </svg>
+        </div>
+
+        <div class="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center pb-20">
+            <p class="text-gold-400 text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] mb-4">
+                Where Coffee Meets Nature | Gunung Menir, Kab. Bogor
+            </p>
+
+            <h1 data-i18n="hero_title" class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold text-cream-50 leading-[1.12] tracking-tight mb-6">
+                Menyesap Hangatnya Kabut &amp; <span class="italic text-gold-400 font-semibold">Kopi Asli Gunung Menir</span>
+            </h1>
+
+            <p data-i18n="hero_subtitle" class="max-w-2xl mx-auto text-base sm:text-lg lg:text-xl text-cream-200/90 font-light leading-relaxed mb-10">
+                <em>Where Coffee Meets Nature</em>. Temukan ketenangan di antara rimbun pepohonan dan semilir angin pegunungan Bogor. Setiap cangkir diracik dari biji kopi lokal pilihan lereng Gunung Menir.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#menu" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 min-h-[44px] rounded-xl bg-olive-700 hover:bg-olive-800 text-cream-50 font-semibold text-base shadow-xl shadow-coffee-950/50 border border-cream-100/15 transition-all hover:-translate-y-0.5">
+                    <i data-lucide="coffee" class="w-5 h-5" aria-hidden="true"></i>
+                    <span data-i18n="hero_cta_menu">Lihat Our Menu</span>
+                </a>
+                <a href="#reservasi" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 min-h-[44px] rounded-xl bg-coffee-900/80 hover:bg-coffee-800 border border-cream-200/30 text-cream-50 font-semibold text-base transition-all hover:-translate-y-0.5">
+                    <i data-lucide="calendar" class="w-5 h-5" aria-hidden="true"></i>
+                    <span data-i18n="hero_cta_book">Reservasi Tempat</span>
+                </a>
+            </div>
+
+            <div class="mt-14 grid grid-cols-3 gap-4 max-w-xl mx-auto pt-8 border-t border-cream-200/15 text-cream-200">
+                <div>
+                    <p id="hero-stat-beans-val" class="font-serif text-2xl sm:text-3xl font-bold text-gold-400">100%</p>
+                    <p data-i18n="hero_stat_beans" class="text-xs sm:text-sm text-cream-200/80">Biji Lokal Pilihan</p>
+                </div>
+                <div>
+                    <p id="hero-stat-air-val" class="font-serif text-2xl sm:text-3xl font-bold text-gold-400">21°C</p>
+                    <p data-i18n="hero_stat_air" class="text-xs sm:text-sm text-cream-200/80">Sejuk Alam Asri</p>
+                </div>
+                <div>
+                    <p id="hero-stat-social-val" class="font-serif text-2xl sm:text-3xl font-bold text-gold-400">@arunacoffee_id</p>
+                    <p data-i18n="hero_stat_social" class="text-xs sm:text-sm text-cream-200/80">IG &amp; TikTok Resmi</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. CERITA & FILOSOFI KAMI ==================== -->
+    <section id="tentang" class="py-20 lg:py-28 bg-cream-100 relative overflow-hidden">
+        <svg class="hidden lg:block absolute -top-12 -right-12 w-64 h-64 text-olive-700/15 pointer-events-none" viewBox="0 0 200 200" fill="none">
+            <path d="M100 10C125 10 135 32 158 42C181 52 195 72 185 95C175 118 190 142 170 162C150 182 125 170 100 185C75 200 50 182 30 162C10 142 25 118 15 95C5 72 19 52 42 42C65 32 75 10 100 10Z" stroke="currentColor" stroke-width="10"/>
+        </svg>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                <div class="lg:col-span-6 relative">
+                    <div class="grid grid-cols-12 gap-4 items-center">
+                        <div class="col-span-7">
+                            <div class="rounded-3xl overflow-hidden shadow-2xl border-4 border-cream-50 aspect-[4/5]">
+                                <img 
+                                    src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80" 
+                                    onerror="this.onerror=null;this.src='https://placehold.co/600x750/3E2B20/FDFAE6?text=Seduhan+Manual+Aruna';"
+                                    alt="Proses Seduh Manual Kopi Aruna" 
+                                    class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                                />
+                            </div>
+                        </div>
+                        <div class="col-span-5 space-y-4">
+                            <div class="rounded-3xl overflow-hidden shadow-xl border-4 border-cream-50 aspect-square">
+                                <img 
+                                    src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80" 
+                                    onerror="this.onerror=null;this.src='https://placehold.co/500x500/5C7333/FDFAE6?text=Biji+Kopi+Sangrai';"
+                                    alt="Biji Kopi Sangrai Artisan" 
+                                    class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                                />
+                            </div>
+                            <div class="rounded-3xl bg-olive-700 text-cream-50 p-5 sm:p-6 shadow-xl">
+                                <i data-lucide="sprout" class="w-7 h-7 text-gold-400 mb-3"></i>
+                                <p data-i18n="about_quote" class="font-serif italic text-lg leading-snug text-cream-50">
+                                    “Where Coffee Meets Nature: tempat secangkir kopi menyatu hangat dengan kabut Gunung Menir.”
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="inline-flex items-center gap-2 text-olive-700 font-semibold text-xs uppercase tracking-[0.2em]">
+                        <span class="w-8 h-[2px] bg-olive-700"></span>
+                        <span data-i18n="about_eyebrow">Cerita &amp; Filosofi Kami</span>
+                    </div>
+
+                    <h2 data-i18n="about_title" class="font-serif text-3xl sm:text-5xl font-bold text-coffee-900 leading-tight">
+                        Dari Tanah Subur Gunung Menir, Disangrai untuk Menenangkan Jiwa
+                    </h2>
+
+                    <p data-i18n="about_p1" class="text-coffee-700 text-base sm:text-lg leading-relaxed">
+                        Mengusung semangat <strong>“Where Coffee Meets Nature”</strong>, <strong>Aruna Coffee Gunung Menir</strong> hadir sebagai ruang singgah bagi siapa saja yang merindukan jeda dari hiruk-pikuk perkotaan.
+                    </p>
+
+                    <p data-i18n="about_p2" class="text-coffee-700 text-base leading-relaxed">
+                        Kami bermitra langsung dengan petani kopi lokal di sekitar lereng Gunung Menir dan kaki Gunung Salak. Mulai dari seduhan klasik <em>Kopi Hitam Kampung</em>, <em>Manual Brew V60 &amp; Specialty Beans</em>, hingga racikan segar <em>Mocktail Coffee</em> dan <em>Creamy Series</em>, semuanya diracik sepenuh hati.
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
+                        <div class="p-4 rounded-2xl bg-cream-50 border border-cream-300/80">
+                            <div class="w-10 h-10 rounded-xl bg-olive-700/15 text-olive-700 flex items-center justify-center mb-3">
+                                <i data-lucide="leaf" class="w-5 h-5"></i>
+                            </div>
+                            <h3 data-i18n="about_pillar1_t" class="font-serif font-bold text-lg text-coffee-900">Petik Merah Lokal</h3>
+                            <p data-i18n="about_pillar1_d" class="text-xs text-coffee-600 mt-1 leading-relaxed">Kemitraan adil bersama petani kopi lereng Gunung Menir.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-cream-50 border border-cream-300/80">
+                            <div class="w-10 h-10 rounded-xl bg-terracotta-500/10 text-terracotta-600 flex items-center justify-center mb-3">
+                                <i data-lucide="flame" class="w-5 h-5"></i>
+                            </div>
+                            <h3 data-i18n="about_pillar2_t" class="font-serif font-bold text-lg text-coffee-900">Sangrai Artisan</h3>
+                            <p data-i18n="about_pillar2_d" class="text-xs text-coffee-600 mt-1 leading-relaxed">Disangrai segar setiap pekan untuk profil rasa terbaik.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-cream-50 border border-cream-300/80">
+                            <div class="w-10 h-10 rounded-xl bg-gold-500/15 text-coffee-800 flex items-center justify-center mb-3">
+                                <i data-lucide="cloud-fog" class="w-5 h-5"></i>
+                            </div>
+                            <h3 data-i18n="about_pillar3_t" class="font-serif font-bold text-lg text-coffee-900">Nuansa Kabut Alam</h3>
+                            <p data-i18n="about_pillar3_d" class="text-xs text-coffee-600 mt-1 leading-relaxed">Dikelilingi pepohonan rindang dan panorama bukit kapur.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. OUR MENU RESMI ARUNA COFFEE ==================== -->
+    <section id="menu" class="py-20 lg:py-28 bg-cream-100 border-y border-cream-300 relative overflow-hidden">
+        <svg class="hidden md:block absolute -bottom-16 -left-16 w-64 h-64 text-olive-700 pointer-events-none opacity-90" viewBox="0 0 200 200" fill="none">
+            <path d="M20 180C20 140 55 145 65 115C75 85 45 65 75 40C105 15 130 45 155 35C180 25 185 5 185 5" stroke="currentColor" stroke-width="16" stroke-linecap="round"/>
+        </svg>
+        <svg class="hidden md:block absolute -bottom-16 -right-16 w-64 h-64 text-olive-700 pointer-events-none opacity-90" viewBox="0 0 200 200" fill="none">
+            <path d="M180 180C180 140 145 145 135 115C125 85 155 65 125 40C95 15 70 45 45 35C20 25 15 5 15 5" stroke="currentColor" stroke-width="16" stroke-linecap="round"/>
+        </svg>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <div class="inline-block px-8 py-3 rounded-2xl bg-olive-700 text-cream-50 shadow-lg mb-4">
+                    <h2 class="font-sans text-3xl sm:text-4xl font-bold tracking-wide">Our Menu</h2>
+                </div>
+                <p data-i18n="menu_subtitle" class="text-coffee-700 text-base sm:text-lg mt-2">
+                    Pilih kategori minuman, tentukan varian <strong>Hot</strong> atau <strong>Ice</strong> yang tersedia, lalu tambahkan <strong>Add On</strong> sesuai seleramu. Harga tercantum dalam Ribu Rupiah (K).
+                </p>
+            </div>
+
+            <div id="menu-filters" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-12">
+                <button onclick="filterMenu('semua')" data-category="semua" data-i18n="filter_all" class="menu-filter-btn active px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-olive-700 text-cream-50 shadow-md">Semua Menu</button>
+                <button onclick="filterMenu('creamy')" data-category="creamy" class="menu-filter-btn px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-cream-200 text-coffee-900 hover:bg-cream-300">Creamy Series</button>
+                <button onclick="filterMenu('manual')" data-category="manual" class="menu-filter-btn px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-cream-200 text-coffee-900 hover:bg-cream-300">Manual Brew</button>
+                <button onclick="filterMenu('mocktail')" data-category="mocktail" class="menu-filter-btn px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-cream-200 text-coffee-900 hover:bg-cream-300">Mocktail Coffee</button>
+                <button onclick="filterMenu('espresso')" data-category="espresso" class="menu-filter-btn px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-cream-200 text-coffee-900 hover:bg-cream-300">Espresso Based</button>
+                <button onclick="filterMenu('non-coffee')" data-category="non-coffee" class="menu-filter-btn px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-cream-200 text-coffee-900 hover:bg-cream-300">Non Coffee</button>
+                <button onclick="filterMenu('addon')" data-category="addon" class="menu-filter-btn px-5 py-2.5 rounded-full text-sm font-semibold transition-all bg-cream-200 text-coffee-900 hover:bg-cream-300">Add On</button>
+            </div>
+
+            <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <div id="addon-section" class="mt-12 rounded-3xl bg-cream-50 border-2 border-olive-700/30 p-6 sm:p-8 shadow-md">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-cream-300">
+                    <div class="flex items-center gap-3">
+                        <span class="px-5 py-1.5 rounded-r-full rounded-l-lg bg-olive-700 text-cream-50 font-bold text-lg tracking-wide">Add On</span>
+                        <span data-i18n="addon_subtitle" class="text-sm text-coffee-700">Sempurnakan racikan kopimu dengan tambahan pilihan</span>
+                    </div>
+                    <span data-i18n="addon_hint" class="text-xs font-semibold uppercase tracking-wider text-olive-700">Klik untuk tambahkan ke pesanan</span>
+                </div>
+                <div id="addon-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+            </div>
+
+            <div class="mt-10 rounded-3xl bg-coffee-900 text-cream-50 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+                <div class="flex items-center gap-4 text-center md:text-left">
+                    <div class="hidden sm:flex w-14 h-14 rounded-2xl bg-olive-700 text-cream-50 items-center justify-center shrink-0">
+                        <i data-lucide="sparkles" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <h3 data-i18n="menu_banner_title" class="font-serif text-2xl font-bold text-cream-50">Ingin Pesan Lebih Cepat Tanpa Antre?</h3>
+                        <p data-i18n="menu_banner_desc" class="text-cream-200/85 text-sm mt-1">Pilih varian Hot/Ice dan Add On favoritmu di atas, lalu kirim daftar pesanan langsung ke kasir Aruna Coffee via WhatsApp.</p>
+                    </div>
+                </div>
+                <button onclick="toggleCartDrawer()" class="w-full md:w-auto px-6 py-3.5 rounded-full bg-olive-700 hover:bg-olive-600 text-cream-50 font-bold text-sm transition-all shrink-0 flex items-center justify-center gap-2 shadow-lg">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    <span><span data-i18n="menu_banner_btn">Lihat Daftar Pesanan</span> (<span id="banner-cart-count">0</span>)</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. PENGALAMAN & FASILITAS ==================== -->
+    <section id="fasilitas" class="py-20 lg:py-28 bg-coffee-900 text-cream-50 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-14 gap-6">
+                <div class="max-w-2xl">
+                    <span data-i18n="fac_eyebrow" class="text-gold-400 font-semibold text-xs uppercase tracking-[0.2em] block mb-2">Kenyamanan &amp; Pengalaman</span>
+                    <h2 data-i18n="fac_title" class="font-serif text-3xl sm:text-5xl font-bold text-cream-50 leading-tight">
+                        Ruang Singgah Nyaman di Pelukan Alam Gunung Menir
+                    </h2>
+                </div>
+                <p data-i18n="fac_subtitle" class="text-cream-200/80 max-w-md text-sm sm:text-base">
+                    Dirancang agar selaras dengan kontur alam pegunungan, cocok untuk bekerja dari alam (WFA), bercengkerama bersama keluarga, hingga melepas penat akhir pekan.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="p-7 rounded-3xl bg-coffee-800/70 border border-cream-200/10 hover:border-gold-400/40 transition-all group">
+                    <div class="w-12 h-12 rounded-2xl bg-olive-700 text-cream-50 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform"><i data-lucide="mountain-snow" class="w-6 h-6"></i></div>
+                    <h3 data-i18n="fac1_t" class="font-serif text-2xl font-bold text-cream-50 mb-2">Area Outdoor View Pegunungan</h3>
+                    <p data-i18n="fac1_d" class="text-cream-200/75 text-sm leading-relaxed">Teras kayu terbuka menghadap langsung ke bentang perbukitan hijau dan kabut sore Gunung Menir yang menenangkan.</p>
+                </div>
+                <div class="p-7 rounded-3xl bg-coffee-800/70 border border-cream-200/10 hover:border-gold-400/40 transition-all group">
+                    <div class="w-12 h-12 rounded-2xl bg-olive-700 text-cream-50 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform"><i data-lucide="wifi" class="w-6 h-6"></i></div>
+                    <h3 data-i18n="fac2_t" class="font-serif text-2xl font-bold text-cream-50 mb-2">Indoor Cozy &amp; Wi-Fi Kencang</h3>
+                    <p data-i18n="fac2_d" class="text-cream-200/75 text-sm leading-relaxed">Ruang dalam beraksen kayu hangat dengan banyak stopkontak dan koneksi Wi-Fi stabil untuk kerja remote atau diskusi santai.</p>
+                </div>
+                <div class="p-7 rounded-3xl bg-coffee-800/70 border border-cream-200/10 hover:border-gold-400/40 transition-all group">
+                    <div class="w-12 h-12 rounded-2xl bg-olive-700 text-cream-50 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform"><i data-lucide="moon-star" class="w-6 h-6"></i></div>
+                    <h3 data-i18n="fac3_t" class="font-serif text-2xl font-bold text-cream-50 mb-2">Musala Bersih &amp; Nyaman</h3>
+                    <p data-i18n="fac3_d" class="text-cream-200/75 text-sm leading-relaxed">Fasilitas ibadah yang terjaga kebersihannya, lengkap dengan tempat wudu yang terpisah dan perlengkapan salat.</p>
+                </div>
+                <div class="p-7 rounded-3xl bg-coffee-800/70 border border-cream-200/10 hover:border-gold-400/40 transition-all group">
+                    <div class="w-12 h-12 rounded-2xl bg-olive-700 text-cream-50 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform"><i data-lucide="car" class="w-6 h-6"></i></div>
+                    <h3 data-i18n="fac4_t" class="font-serif text-2xl font-bold text-cream-50 mb-2">Area Parkir Luas &amp; Aman</h3>
+                    <p data-i18n="fac4_d" class="text-cream-200/75 text-sm leading-relaxed">Kapasitas parkir memadai untuk kendaraan roda dua, mobil keluarga, hingga rombongan touring sepeda dan motor.</p>
+                </div>
+                <div class="p-7 rounded-3xl bg-coffee-800/70 border border-cream-200/10 hover:border-gold-400/40 transition-all group">
+                    <div class="w-12 h-12 rounded-2xl bg-olive-700 text-cream-50 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform"><i data-lucide="camera" class="w-6 h-6"></i></div>
+                    <h3 data-i18n="fac5_t" class="font-serif text-2xl font-bold text-cream-50 mb-2">Spot Foto Estetik Alami</h3>
+                    <p data-i18n="fac5_d" class="text-cream-200/75 text-sm leading-relaxed">Setiap sudut dirancang dengan estetika rustik-tropis berlatar kabut, taman pakis, dan cahaya senja keemasan.</p>
+                </div>
+                <div class="p-7 rounded-3xl bg-coffee-800/70 border border-cream-200/10 hover:border-gold-400/40 transition-all group">
+                    <div class="w-12 h-12 rounded-2xl bg-olive-700 text-cream-50 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform"><i data-lucide="music" class="w-6 h-6"></i></div>
+                    <h3 data-i18n="fac6_t" class="font-serif text-2xl font-bold text-cream-50 mb-2">Live Acoustic Akhir Pekan</h3>
+                    <p data-i18n="fac6_d" class="text-cream-200/75 text-sm leading-relaxed">Alunan musik akustik syahdu setiap Sabtu &amp; Minggu sore menemani hangatnya secangkir kopi di tengah sejuknya udara.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. GALERI SUASANA (BENTO GRID + LIGHTBOX) ==================== -->
+    <section id="galeri" class="py-20 lg:py-28 bg-cream-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span data-i18n="gal_eyebrow" class="text-olive-700 font-semibold text-xs uppercase tracking-[0.2em] block mb-2">Potret Momen</span>
+                <h2 data-i18n="gal_title" class="font-serif text-3xl sm:text-5xl font-bold text-coffee-900 mb-4">Galeri Suasana Aruna</h2>
+                <p data-i18n="gal_subtitle" class="text-coffee-700 text-base sm:text-lg">
+                    Klik pada foto untuk melihat detail suasana sudut kedai, kehangatan seduhan, dan panorama Gunung Menir lebih dekat.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-[240px] gap-4">
+                <button type="button" onclick="openLightbox(0)" class="sm:col-span-2 sm:row-span-2 relative rounded-3xl overflow-hidden cursor-pointer group shadow-md text-left w-full h-full">
+                    <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1000&q=80" onerror="this.onerror=null;this.src='https://placehold.co/800x800/3E251A/F7F3EB?text=Teras+Utama+Aruna';" alt="Teras Utama Aruna Coffee" width="800" height="800" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-coffee-950/80 via-transparent to-transparent opacity-80 group-hover:opacity-95 transition-opacity"></div>
+                    <div class="absolute bottom-5 left-5 right-5 text-cream-50 flex items-end justify-between">
+                        <div>
+                            <span data-i18n="gal1_tag" class="text-xs uppercase tracking-wider text-gold-400 font-semibold">Area Teras Utama</span>
+                            <h3 data-i18n="gal1_title" class="font-serif text-2xl font-bold">Hangatnya Pagi di Teras Kabut</h3>
+                        </div>
+                        <span class="p-2.5 rounded-full bg-coffee-950/60" aria-hidden="true"><i data-lucide="maximize-2" class="w-4 h-4"></i></span>
+                    </div>
+                </button>
+
+                <button type="button" onclick="openLightbox(1)" class="relative rounded-3xl overflow-hidden cursor-pointer group shadow-md text-left w-full h-full">
+                    <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=700&q=80" onerror="this.onerror=null;this.src='https://placehold.co/600x400/583726/F7F3EB?text=Latte+Art+Aruna';" alt="Racikan Latte Art Barista" width="600" height="400" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-coffee-950/75 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-4 left-4 right-4 text-cream-50">
+                        <p data-i18n="gal2_title" class="font-serif text-lg font-bold">Seni Tuang Barista</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="openLightbox(2)" class="relative rounded-3xl overflow-hidden cursor-pointer group shadow-md text-left w-full h-full">
+                    <img src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=700&q=80" onerror="this.onerror=null;this.src='https://placehold.co/600x400/273D2B/F7F3EB?text=Sudut+Indoor+Kayu';" alt="Interior Kayu Hangat" width="600" height="400" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-coffee-950/75 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-4 left-4 right-4 text-cream-50">
+                        <p data-i18n="gal3_title" class="font-serif text-lg font-bold">Sudut Indoor Kayu</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="openLightbox(3)" class="sm:col-span-2 relative rounded-3xl overflow-hidden cursor-pointer group shadow-md text-left w-full h-full">
+                    <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80" onerror="this.onerror=null;this.src='https://placehold.co/800x400/744A34/F7F3EB?text=Kopi+Susu+Gula+Aren';" alt="Kopi Susu Gula Aren Menir" width="800" height="400" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-coffee-950/75 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-4 left-5 right-5 text-cream-50 flex items-end justify-between">
+                        <div>
+                            <span class="text-xs uppercase tracking-wider text-gold-400 font-semibold">Signature</span>
+                            <h3 data-i18n="gal4_title" class="font-serif text-xl font-bold">Teman Bercengkerama di Kala Senja</h3>
+                        </div>
+                        <span class="p-2 rounded-full bg-coffee-950/60" aria-hidden="true"><i data-lucide="maximize-2" class="w-4 h-4"></i></span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 8. LOKASI, JAM OPERASIONAL & RESERVASI ==================== -->
+    <section id="reservasi" class="py-20 lg:py-28 bg-cream-200/70 border-t border-cream-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                <div class="lg:col-span-5 space-y-8">
+                    <div>
+                        <span data-i18n="loc_eyebrow" class="text-olive-700 font-semibold text-xs uppercase tracking-[0.2em] block mb-2">Kunjungi Kami</span>
+                        <h2 data-i18n="loc_title" class="font-serif text-3xl sm:text-5xl font-bold text-coffee-900 leading-tight mb-4">Lokasi &amp; Jam Operasional</h2>
+                        <p data-i18n="loc_subtitle" class="text-coffee-700 text-base leading-relaxed">Hanya sekitar 35–45 menit dari pusat Kota Bogor menuju arah Ciampea – Pamijahan. Ikuti jalur menuju kawasan wisata alam Gunung Menir.</p>
+                    </div>
+
+                    <div class="p-6 rounded-3xl bg-cream-50 border border-cream-300 shadow-sm space-y-5">
+                        <div class="flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-2xl bg-olive-700/15 text-olive-700 flex items-center justify-center shrink-0"><i data-lucide="map-pin" class="w-5 h-5"></i></div>
+                            <div>
+                                <h3 data-i18n="loc_addr_title" class="font-serif text-xl font-bold text-coffee-900">Alamat Kedai</h3>
+                                <p id="loc-address" class="text-sm text-coffee-700 mt-1 leading-relaxed">Jl. Raya Gunung Menir No. 88, Desa Ciasihan / Cibening, Kec. Pamijahan – Ciampea, Kabupaten Bogor, Jawa Barat 16810</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 pt-4 border-t border-cream-200">
+                            <div class="w-11 h-11 rounded-2xl bg-olive-700/15 text-olive-700 flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-5 h-5"></i></div>
+                            <div class="w-full">
+                                <h3 data-i18n="loc_hours_title" class="font-serif text-xl font-bold text-coffee-900">Jam Buka</h3>
+                                <div class="mt-2 space-y-1.5 text-sm">
+                                    <div class="flex justify-between text-coffee-700"><span data-i18n="loc_weekdays">Senin – Jumat</span><span id="loc-weekdays-hours" class="font-semibold text-coffee-900">09.00 – 21.00 WIB</span></div>
+                                    <div class="flex justify-between text-coffee-700"><span data-i18n="loc_weekends">Sabtu – Minggu &amp; Libur</span><span id="loc-weekend-hours" class="font-semibold text-olive-700">07.30 – 22.00 WIB</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2">
+                            <a id="loc-maps-link" href="https://www.google.com/maps/search/?api=1&query=Gunung+Menir+Ciampea+Pamijahan+Bogor" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-olive-700 hover:bg-olive-800 text-cream-50 font-semibold text-sm transition-all shadow">
+                                <i data-lucide="navigation" class="w-4 h-4"></i>
+                                <span data-i18n="loc_maps_btn">Buka Petunjuk Arah di Google Maps</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7">
+                    <div class="p-7 sm:p-10 rounded-3xl bg-cream-50 border border-cream-300 shadow-xl">
+                        <div class="mb-7">
+                            <h3 data-i18n="res_title" class="font-serif text-2xl sm:text-3xl font-bold text-coffee-900">Reservasi Meja Pilihanmu</h3>
+                            <p data-i18n="res_subtitle" class="text-sm text-coffee-600 mt-1">Isi detail kunjungan di bawah ini untuk langsung terhubung dengan tim kami melalui WhatsApp.</p>
+                        </div>
+
+                        <form id="reservation-form" onsubmit="handleReservationSubmit(event)" class="space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label for="res-name" data-i18n="res_label_name" class="block text-xs font-semibold uppercase tracking-wider text-coffee-800 mb-2">Nama Lengkap *</label>
+                                    <input type="text" id="res-name" data-i18n-placeholder="res_ph_name" required placeholder="Contoh: Dimas Pratama" class="w-full px-4 py-3 rounded-xl bg-cream-100 border border-cream-300 text-coffee-900 placeholder-coffee-600/50 focus:outline-none focus:ring-2 focus:ring-forest-700">
+                                </div>
+                                <div>
+                                    <label for="res-guests" data-i18n="res_label_guests" class="block text-xs font-semibold uppercase tracking-wider text-coffee-800 mb-2">Jumlah Pengunjung *</label>
+                                    <select id="res-guests" required class="w-full px-4 py-3 rounded-xl bg-cream-100 border border-cream-300 text-coffee-900 focus:outline-none focus:ring-2 focus:ring-forest-700">
+                                        <option value="2 Orang" data-i18n="res_opt_2">2 Orang (Pasangan / Santai)</option>
+                                        <option value="3 - 4 Orang" data-i18n="res_opt_4">3 – 4 Orang (Keluarga / Sahabat)</option>
+                                        <option value="5 - 8 Orang" data-i18n="res_opt_8">5 – 8 Orang (Grup Kecil)</option>
+                                        <option value="Lebih dari 8 Orang" data-i18n="res_opt_more">Lebih dari 8 Orang (Rombongan)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label for="res-date" data-i18n="res_label_date" class="block text-xs font-semibold uppercase tracking-wider text-coffee-800 mb-2">Tanggal Kedatangan *</label>
+                                    <input type="date" id="res-date" required class="w-full px-4 py-3 rounded-xl bg-cream-100 border border-cream-300 text-coffee-900 focus:outline-none focus:ring-2 focus:ring-forest-700">
+                                </div>
+                                <div>
+                                    <label for="res-time" data-i18n="res_label_time" class="block text-xs font-semibold uppercase tracking-wider text-coffee-800 mb-2">Perkiraan Jam *</label>
+                                    <input type="time" id="res-time" value="15:30" required class="w-full px-4 py-3 rounded-xl bg-cream-100 border border-cream-300 text-coffee-900 focus:outline-none focus:ring-2 focus:ring-forest-700">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label data-i18n="res_label_area" class="block text-xs font-semibold uppercase tracking-wider text-coffee-800 mb-2">Pilihan Area Tempat Duduk *</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="res-area" value="Outdoor (View Pegunungan & Kabut)" checked class="peer sr-only">
+                                        <div class="p-3.5 rounded-2xl border-2 border-cream-300 bg-cream-100 peer-checked:border-forest-700 peer-checked:bg-forest-800/10 transition-all flex items-center gap-3">
+                                            <i data-lucide="trees" class="w-5 h-5 text-forest-700"></i>
+                                            <div>
+                                                <p data-i18n="res_area1_t" class="font-semibold text-sm text-coffee-900">Area Outdoor</p>
+                                                <p data-i18n="res_area1_d" class="text-xs text-coffee-600">Teras terbuka view bukit</p>
+                                            </div>
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="res-area" value="Indoor Cozy (Wi-Fi & Stopkontak)" class="peer sr-only">
+                                        <div class="p-3.5 rounded-2xl border-2 border-cream-300 bg-cream-100 peer-checked:border-forest-700 peer-checked:bg-forest-800/10 transition-all flex items-center gap-3">
+                                            <i data-lucide="armchair" class="w-5 h-5 text-terracotta-600"></i>
+                                            <div>
+                                                <p data-i18n="res_area2_t" class="font-semibold text-sm text-coffee-900">Area Indoor Cozy</p>
+                                                <p data-i18n="res_area2_d" class="text-xs text-coffee-600">Hangat, Wi-Fi &amp; stopkontak</p>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="res-notes" data-i18n="res_label_notes" class="block text-xs font-semibold uppercase tracking-wider text-coffee-800 mb-2">Catatan Khusus (Opsional)</label>
+                                <input type="text" id="res-notes" data-i18n-placeholder="res_ph_notes" placeholder="Contoh: Minta meja dekat colokan atau kursi bayi" class="w-full px-4 py-3 rounded-xl bg-cream-100 border border-cream-300 text-coffee-900 placeholder-coffee-600/50 focus:outline-none focus:ring-2 focus:ring-forest-700">
+                            </div>
+
+                            <button type="submit" class="w-full py-4 px-6 rounded-full bg-olive-700 hover:bg-olive-800 text-cream-50 font-bold text-base shadow-lg shadow-olive-900/25 transition-all flex items-center justify-center gap-2.5">
+                                <i data-lucide="send" class="w-5 h-5"></i>
+                                <span data-i18n="res_submit_btn">Kirim Reservasi via WhatsApp</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <!-- ==================== 9. FOOTER LENGKAP ==================== -->
+    <footer class="bg-coffee-950 text-cream-200 pt-16 pb-10 border-t border-cream-200/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-cream-200/10">
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-full bg-olive-700 border-2 border-cream-100/80 flex items-center justify-center text-cream-100">
+                            <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M16 3C18.5 3 19.5 5.2 21.8 6.2C24.1 7.2 26.5 6.8 27.8 8.8C29.1 10.8 27.5 13 27.5 15.5C27.5 18 29.1 20.2 27.8 22.2C26.5 24.2 24.1 23.8 21.8 24.8C19.5 25.8 18.5 28 16 28C13.5 28 12.5 25.8 10.2 24.8C7.9 23.8 5.5 24.2 4.2 22.2C2.9 20.2 4.5 18 4.5 15.5C4.5 13 2.9 10.8 4.2 8.8C5.5 6.8 7.9 7.2 10.2 6.2C12.5 5.2 13.5 3 16 3Z" stroke-linejoin="round"/>
+                                <ellipse cx="16" cy="15.5" rx="4.5" ry="6.5" transform="rotate(-25 16 15.5)" fill="currentColor" fill-opacity="0.25"/>
+                                <path d="M13.5 10.5C16.5 13.5 15.5 17.5 18.5 20.5" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="font-serif text-xl font-bold text-cream-50 block leading-none">aruna coffee</span>
+                            <span class="text-[11px] uppercase tracking-[0.2em] text-olive-500 font-semibold block mt-1">Gunung Menir</span>
+                        </div>
+                    </div>
+                    <p class="font-serif italic text-lg text-gold-400">“Where Coffee Meets Nature”</p>
+                    <p data-i18n="footer_desc" class="text-sm text-cream-200/70 leading-relaxed">Menyesap hangatnya kabut dan kopi lokal pilihan dari lereng Gunung Menir, Kabupaten Bogor. Ruang singgah terbaik untuk kembali menyatu dengan alam.</p>
+                </div>
+
+                <div>
+                    <h4 data-i18n="footer_nav_title" class="font-serif text-lg font-bold text-cream-50 mb-4">Jelajahi</h4>
+                    <ul class="space-y-2.5 text-sm text-cream-200/75">
+                        <li><a href="#beranda" data-i18n="footer_nav_home" class="hover:text-gold-400 transition-colors">Beranda</a></li>
+                        <li><a href="#tentang" data-i18n="footer_nav_about" class="hover:text-gold-400 transition-colors">Cerita &amp; Filosofi</a></li>
+                        <li><a href="#menu" data-i18n="nav_menu" class="hover:text-gold-400 transition-colors">Our Menu</a></li>
+                        <li><a href="#fasilitas" data-i18n="nav_facilities" class="hover:text-gold-400 transition-colors">Suasana &amp; Fasilitas</a></li>
+                        <li><a href="#galeri" data-i18n="footer_nav_gallery" class="hover:text-gold-400 transition-colors">Galeri Suasana</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 data-i18n="footer_contact_title" class="font-serif text-lg font-bold text-cream-50 mb-4">Hubungi Kami</h4>
+                    <ul class="space-y-3 text-sm text-cream-200/75">
+                        <li class="flex items-center gap-2.5"><i data-lucide="phone" class="w-4 h-4 text-olive-500"></i><span>+62 812-8899-4422 (WhatsApp)</span></li>
+                        <li class="flex items-center gap-2.5"><i data-lucide="mail" class="w-4 h-4 text-olive-500"></i><span>sapa@arunacoffeemenir.id</span></li>
+                        <li class="flex items-start gap-2.5"><i data-lucide="map-pin" class="w-4 h-4 text-olive-500 shrink-0 mt-1"></i><span>Kawasan Wisata Gunung Menir, Pamijahan – Ciampea, Kab. Bogor</span></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 data-i18n="footer_social_title" class="font-serif text-lg font-bold text-cream-50 mb-4">Ikuti @arunacoffee_id</h4>
+                    <p data-i18n="footer_social_desc" class="text-sm text-cream-200/70 mb-4">Dapatkan info jadwal live acoustic, panen kopi lokal, dan promo akhir pekan di Instagram &amp; TikTok kami.</p>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <a href="https://instagram.com/arunacoffee_id" target="_blank" rel="noopener noreferrer" aria-label="Instagram @arunacoffee_id" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-olive-700 hover:bg-olive-600 text-cream-50 text-xs font-semibold transition-colors"><i data-lucide="instagram" class="w-4 h-4"></i><span>@arunacoffee_id</span></a>
+                        <a href="https://tiktok.com/@arunacoffee_id" target="_blank" rel="noopener noreferrer" aria-label="TikTok @arunacoffee_id" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-coffee-800 hover:bg-olive-700 text-cream-50 text-xs font-semibold transition-colors"><i data-lucide="video" class="w-4 h-4"></i><span>TikTok</span></a>
+                        <a href="https://wa.me/6281288994422" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Aruna Coffee" class="w-9 h-9 rounded-full bg-coffee-800 hover:bg-olive-700 text-cream-50 flex items-center justify-center transition-colors"><i data-lucide="message-circle" class="w-4 h-4"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-cream-200/80 gap-4">
+                <p>&copy; 2026 Aruna Coffee Gunung Menir (@arunacoffee_id). Where Coffee Meets Nature.</p>
+                <p data-i18n="footer_tagline">Diseduh dengan hangat di kaki Gunung Menir, Jawa Barat.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== DRAWER KERANJANG PESANAN ==================== -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="toggleCartDrawer()" class="fixed inset-0 bg-coffee-950/75 transition-opacity"></div>
+        <div class="fixed inset-y-0 right-0 max-w-md w-full bg-cream-50 text-coffee-900 shadow-2xl flex flex-col justify-between z-10 border-l border-cream-300">
+            <div class="p-6 border-b border-cream-300 flex items-center justify-between bg-cream-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-olive-700 text-cream-50 flex items-center justify-center"><i data-lucide="shopping-bag" class="w-5 h-5"></i></div>
+                    <div>
+                        <h3 data-i18n="cart_title" class="font-serif text-2xl font-bold text-coffee-900">Daftar Pesanan</h3>
+                        <p class="text-xs text-coffee-600">Aruna Coffee Gunung Menir</p>
+                    </div>
+                </div>
+                <button onclick="toggleCartDrawer()" aria-label="Tutup Keranjang" class="p-2 rounded-full hover:bg-cream-200 text-coffee-800 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-3"></div>
+
+            <div class="p-6 border-t border-cream-300 bg-cream-100 space-y-4">
+                <div>
+                    <label for="cart-table-note" data-i18n="cart_note_label" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Nama Pemesan / No. Meja</label>
+                    <input type="text" id="cart-table-note" data-i18n-placeholder="cart_note_ph" placeholder="Contoh: Raka - Meja Outdoor 04" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm text-coffee-900 focus:outline-none focus:ring-2 focus:ring-olive-700">
+                </div>
+
+                <div>
+                    <span data-i18n="cart_pay_method" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Metode Pembayaran</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="payment-method" value="QRIS" checked class="peer sr-only">
+                            <div class="p-2.5 rounded-xl border-2 border-cream-300 bg-cream-50 peer-checked:border-olive-700 peer-checked:bg-olive-700/10 transition-all flex items-center justify-center gap-2 text-xs font-bold text-coffee-900">
+                                <i data-lucide="qr-code" class="w-4 h-4 text-olive-700"></i>
+                                <span data-i18n="pay_qris">Scan QRIS</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="payment-method" value="Kasir" class="peer sr-only">
+                            <div class="p-2.5 rounded-xl border-2 border-cream-300 bg-cream-50 peer-checked:border-olive-700 peer-checked:bg-olive-700/10 transition-all flex items-center justify-center gap-2 text-xs font-bold text-coffee-900">
+                                <i data-lucide="wallet" class="w-4 h-4 text-terracotta-600"></i>
+                                <span data-i18n="pay_cashier">Bayar di Kasir</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-cream-200">
+                    <span data-i18n="cart_total_label" class="text-sm font-medium text-coffee-700">Estimasi Total</span>
+                    <span id="cart-total-price" class="font-serif text-2xl font-bold text-olive-800">Rp 0</span>
+                </div>
+
+                <div class="space-y-2">
+                    <button onclick="submitCustomerOrder()" class="w-full py-3.5 px-5 rounded-full bg-olive-700 hover:bg-olive-800 text-cream-50 font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="check-circle" class="w-5 h-5"></i>
+                        <span data-i18n="cart_order_btn">Pesan &amp; Lanjut Pembayaran</span>
+                    </button>
+                    <button onclick="checkoutViaWhatsApp()" class="w-full py-2.5 px-5 rounded-full bg-cream-200 hover:bg-cream-300 text-coffee-900 font-semibold text-xs transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="message-circle" class="w-4 h-4 text-olive-700"></i>
+                        <span data-i18n="cart_checkout_btn">Kirim Pesanan via WhatsApp</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL PEMBAYARAN CUSTOMER (QRIS / KASIR) ==================== -->
+    <div id="payment-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-coffee-950/85 p-4">
+        <div class="max-w-md w-full rounded-3xl bg-cream-50 text-coffee-900 border border-cream-300 shadow-2xl overflow-hidden">
+            <div class="p-5 bg-olive-700 text-cream-50 flex items-center justify-between">
+                <div>
+                    <span id="pay-modal-code" class="text-xs font-bold uppercase tracking-wider text-gold-400">ORDER #ARN-001</span>
+                    <h3 id="pay-modal-title" class="font-serif text-2xl font-bold">Pembayaran QRIS</h3>
+                </div>
+                <button onclick="closePaymentModal()" aria-label="Tutup" class="p-2 rounded-full bg-cream-50/15 hover:bg-cream-50/25 text-cream-50 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="p-6 space-y-5 text-center">
+                <div class="p-3 rounded-2xl bg-cream-100 border border-cream-300 flex items-center justify-between text-left">
+                    <div>
+                        <p class="text-xs text-coffee-600" data-i18n="pay_customer_label">Pemesan / Meja</p>
+                        <p id="pay-modal-customer" class="font-bold text-sm text-coffee-900">-</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-coffee-600" data-i18n="cart_total_label">Total Tagihan</p>
+                        <p id="pay-modal-total" class="font-serif text-xl font-bold text-olive-800">Rp 0</p>
+                    </div>
+                </div>
+
+                <div id="pay-qris-box" class="space-y-3">
+                    <div class="inline-block p-4 rounded-2xl bg-white border-2 border-olive-700/30 shadow-inner">
+                        <svg class="w-44 h-44 mx-auto text-coffee-950" viewBox="0 0 120 120" fill="currentColor">
+                            <rect x="10" y="10" width="30" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                            <rect x="18" y="18" width="14" height="14" rx="2"/>
+                            <rect x="80" y="10" width="30" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                            <rect x="88" y="18" width="14" height="14" rx="2"/>
+                            <rect x="10" y="80" width="30" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+                            <rect x="18" y="88" width="14" height="14" rx="2"/>
+                            <rect x="50" y="12" width="6" height="6"/><rect x="62" y="12" width="6" height="14"/>
+                            <rect x="50" y="26" width="8" height="8"/><rect x="12" y="50" width="14" height="6"/>
+                            <rect x="34" y="48" width="8" height="12"/><rect x="50" y="50" width="20" height="20" rx="4" fill="#5C7333"/>
+                            <rect x="78" y="50" width="10" height="6"/><rect x="96" y="48" width="14" height="14"/>
+                            <rect x="48" y="80" width="12" height="8"/><rect x="66" y="78" width="8" height="16"/>
+                            <rect x="82" y="82" width="14" height="10"/><rect x="100" y="80" width="10" height="28"/>
+                            <rect x="50" y="98" width="24" height="10"/><rect x="80" y="100" width="12" height="8"/>
+                        </svg>
+                        <p class="text-[11px] font-bold tracking-widest text-olive-800 mt-2">QRIS • ARUNA COFFEE GN. MENIR</p>
+                    </div>
+                    <p data-i18n="pay_qris_desc" class="text-xs text-coffee-700 leading-relaxed">Scan kode QR di atas menggunakan aplikasi e-wallet atau mobile banking Anda, lalu klik tombol konfirmasi di bawah.</p>
+                    <button onclick="confirmCustomerQRIS()" class="w-full py-3.5 px-5 rounded-full bg-olive-700 hover:bg-olive-800 text-cream-50 font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="badge-check" class="w-5 h-5"></i>
+                        <span data-i18n="pay_qris_confirm">Saya Sudah Bayar via QRIS</span>
+                    </button>
+                </div>
+
+                <div id="pay-cashier-box" class="hidden space-y-4">
+                    <div class="w-16 h-16 rounded-full bg-gold-400/20 text-coffee-900 flex items-center justify-center mx-auto"><i data-lucide="store" class="w-8 h-8 text-olive-700"></i></div>
+                    <p data-i18n="pay_cashier_desc" class="text-sm text-coffee-700 leading-relaxed">Pesanan Anda sudah otomatis masuk ke layar <strong>Kasir Aruna Coffee</strong>. Silakan sebutkan kode pesanan atau nama Anda di meja kasir untuk melakukan pembayaran tunai/debit.</p>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <button onclick="closePaymentModal()" class="w-full py-3 px-4 rounded-xl bg-olive-700 hover:bg-olive-800 text-cream-50 font-semibold text-sm transition"><span data-i18n="pay_close_btn">Tutup</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL LIGHTBOX GALERI ==================== -->
+    <div id="gallery-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-coffee-950/90 p-4">
+        <button onclick="closeLightbox()" aria-label="Tutup Galeri" class="absolute top-5 right-5 p-3 rounded-full bg-cream-50/15 hover:bg-cream-50/25 text-cream-50 transition"><i data-lucide="x" class="w-6 h-6"></i></button>
+        <div class="max-w-4xl w-full text-center space-y-4">
+            <img id="lightbox-img" src="" alt="Preview Galeri" class="max-h-[75vh] mx-auto rounded-3xl shadow-2xl border-2 border-cream-200/20 object-contain">
+            <div>
+                <h4 id="lightbox-title" class="font-serif text-2xl font-bold text-cream-50"></h4>
+                <p id="lightbox-desc" class="text-sm text-cream-200/80 mt-1"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-notification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 px-5 py-3.5 rounded-full bg-coffee-900 text-cream-50 border border-olive-500/50 shadow-2xl text-sm font-medium">
+        <i data-lucide="check-circle-2" class="w-5 h-5 text-gold-400 shrink-0"></i>
+        <span id="toast-message">Item ditambahkan ke keranjang</span>
+    </div>
+
+    <!-- JavaScript Halaman Customer -->
+    <script src="assets/js/customer.js"></script>
+</body>
+</html>

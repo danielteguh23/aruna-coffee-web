@@ -1,0 +1,8 @@
+# AI agent & local documentation
+.agents/
+struktur_proyek_terpisah_html_css_js_aruna_coffee.md
+
+# Editor & OS files
+.vscode/
+.DS_Store
+Thumbs.db
