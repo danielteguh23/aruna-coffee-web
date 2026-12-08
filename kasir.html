@@ -19,8 +19,47 @@
 <body class="bg-cream-100 text-coffee-900 font-sans antialiased selection:bg-olive-700 selection:text-cream-50 min-h-screen">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-olive-700 focus:text-cream-50 focus:font-semibold">Langsung ke antrean kasir</a>
 
+    <!-- ==================== LOCK SCREEN KASIR ==================== -->
+    <div id="kasir-lock-screen" class="fixed inset-0 z-[70] bg-coffee-950 text-cream-50 flex items-center justify-center p-4">
+        <div class="max-w-md w-full rounded-3xl bg-cream-50 text-coffee-900 border border-cream-300 shadow-2xl overflow-hidden">
+            <div class="p-6 bg-coffee-900 text-cream-50 text-center space-y-2 border-b border-cream-200/10">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-olive-700 border border-cream-100/30 flex items-center justify-center shadow-lg">
+                    <i data-lucide="lock" class="w-7 h-7 text-cream-50"></i>
+                </div>
+                <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-400">Aruna Coffee Gunung Menir</p>
+                <h2 data-i18n="lock_title" class="font-serif text-2xl sm:text-3xl font-bold text-cream-50">Akses Kasir Terkunci</h2>
+                <p data-i18n="lock_subtitle" class="text-xs text-cream-200/80">Masukkan PIN atau password kasir untuk membuka halaman POS.</p>
+            </div>
+
+            <form onsubmit="unlockCashier(event)" class="p-6 space-y-4">
+                <div>
+                    <label for="kasir-pin-input" data-i18n="lock_label" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">PIN / Password Kasir</label>
+                    <div class="relative">
+                        <input type="password" id="kasir-pin-input" inputmode="numeric" autocomplete="off" required placeholder="Masukkan PIN kasir..." class="w-full pl-4 pr-12 py-3 rounded-xl bg-cream-100 border border-cream-300 text-sm font-medium text-coffee-900 tracking-widest focus:outline-none focus:ring-2 focus:ring-olive-700">
+                        <button type="button" onclick="togglePinVisibility()" aria-label="Tampilkan atau sembunyikan PIN" class="absolute inset-y-0 right-0 px-3.5 flex items-center text-coffee-600 hover:text-coffee-900 transition">
+                            <i id="kasir-pin-eye" data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p id="kasir-pin-error" class="hidden mt-2 text-xs font-semibold text-terracotta-600"></p>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 px-5 rounded-full bg-olive-700 hover:bg-olive-800 text-cream-50 font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+                    <i data-lucide="unlock" class="w-4 h-4"></i>
+                    <span data-i18n="lock_submit">Buka Kasir POS</span>
+                </button>
+
+                <div class="pt-2 text-center border-t border-cream-200">
+                    <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-coffee-700 hover:text-olive-700 transition">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        <span data-i18n="lock_back">Kembali ke Halaman Menu</span>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ==================== HEADER KASIR POS ==================== -->
-    <header class="bg-coffee-950 text-cream-50 border-b border-cream-200/10 sticky top-0 z-40">
+    <header id="kasir-header" class="hidden bg-coffee-950 text-cream-50 border-b border-cream-200/10 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
                 <div class="w-11 h-11 rounded-2xl bg-olive-700 border border-cream-100/40 flex items-center justify-center text-cream-50 shadow">
@@ -54,12 +93,17 @@
                     <i data-lucide="store" class="w-4 h-4 text-gold-400" aria-hidden="true"></i>
                     <span data-i18n="pos_store_link" class="hidden md:inline">Halaman Menu</span>
                 </a>
+
+                <button type="button" onclick="lockCashier()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-xl bg-terracotta-600/90 hover:bg-terracotta-600 text-cream-50 text-xs font-semibold transition" title="Kunci Kasir">
+                    <i data-lucide="lock" class="w-4 h-4" aria-hidden="true"></i>
+                    <span data-i18n="pos_lock_btn" class="hidden lg:inline">Kunci</span>
+                </button>
             </div>
         </div>
     </header>
 
     <!-- ==================== KONTEN UTAMA KASIR ==================== -->
-    <main id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <main id="main-content" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="p-5 rounded-3xl bg-cream-50 border border-cream-300 shadow-sm">
                 <p data-i18n="pos_stat_total" class="text-xs font-semibold text-coffee-600 uppercase tracking-wider">Total Pesanan</p>

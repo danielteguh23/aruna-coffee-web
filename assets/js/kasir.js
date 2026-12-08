@@ -1,5 +1,7 @@
 const STORAGE_ORDERS_KEY = 'aruna_pos_orders_v1';
 const STORAGE_SEQ_KEY = 'aruna_pos_seq_v1';
+const SESSION_UNLOCK_KEY = 'aruna_pos_unlocked_v1';
+const CASHIER_PIN = '123456';
 
 let currentLang = 'id';
 let currentPosFilter = 'all';
@@ -43,7 +45,16 @@ const i18nDict = {
         toast_new_incoming: "Pesanan baru masuk dari halaman customer!",
         toast_pos_paid: "Pembayaran pesanan #{code} dikonfirmasi lunas!",
         toast_pos_done: "Pesanan #{code} selesai disajikan!",
-        toast_cleared: "Riwayat pesanan selesai telah dibersihkan."
+        toast_cleared: "Riwayat pesanan selesai telah dibersihkan.",
+        lock_title: "Akses Kasir Terkunci",
+        lock_subtitle: "Masukkan PIN atau password kasir untuk membuka halaman POS.",
+        lock_label: "PIN / Password Kasir",
+        lock_submit: "Buka Kasir POS",
+        lock_back: "Kembali ke Halaman Menu",
+        lock_error: "PIN / password salah. Silakan coba lagi.",
+        pos_lock_btn: "Kunci",
+        toast_unlocked: "Akses kasir berhasil dibuka.",
+        toast_locked: "Halaman kasir dikunci."
     },
     en: {
         pos_title: "Cashier POS • Aruna Coffee",
@@ -79,7 +90,16 @@ const i18nDict = {
         toast_new_incoming: "New incoming order from customer page!",
         toast_pos_paid: "Payment for #{code} confirmed as paid!",
         toast_pos_done: "Order #{code} marked as served!",
-        toast_cleared: "Completed orders history cleared."
+        toast_cleared: "Completed orders history cleared.",
+        lock_title: "Cashier Access Locked",
+        lock_subtitle: "Enter cashier PIN or password to open the POS dashboard.",
+        lock_label: "Cashier PIN / Password",
+        lock_submit: "Unlock Cashier POS",
+        lock_back: "Back to Menu Page",
+        lock_error: "Incorrect PIN / password. Please try again.",
+        pos_lock_btn: "Lock",
+        toast_unlocked: "Cashier POS unlocked.",
+        toast_locked: "Cashier screen locked."
     }
 };
 
@@ -113,9 +133,78 @@ function syncOrdersFromStorage(notifyNew = false) {
 
 window.addEventListener('storage', (e) => {
     if (e.key === STORAGE_ORDERS_KEY || e.key === STORAGE_SEQ_KEY) {
-        syncOrdersFromStorage(true);
+        if (isCashierUnlocked()) {
+            syncOrdersFromStorage(true);
+        }
     }
 });
+
+function isCashierUnlocked() {
+    return sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1';
+}
+
+function applyCashierLockState() {
+    const lockScreen = document.getElementById('kasir-lock-screen');
+    const header = document.getElementById('kasir-header');
+    const main = document.getElementById('main-content');
+    const unlocked = isCashierUnlocked();
+
+    if (unlocked) {
+        lockScreen.classList.add('hidden');
+        header.classList.remove('hidden');
+        main.classList.remove('hidden');
+        syncOrdersFromStorage(false);
+    } else {
+        lockScreen.classList.remove('hidden');
+        header.classList.add('hidden');
+        main.classList.add('hidden');
+        const pinInput = document.getElementById('kasir-pin-input');
+        if (pinInput) {
+            pinInput.value = '';
+            pinInput.focus();
+        }
+    }
+    safeCreateIcons();
+}
+
+function unlockCashier(event) {
+    event.preventDefault();
+    const pinInput = document.getElementById('kasir-pin-input');
+    const errorEl = document.getElementById('kasir-pin-error');
+    const enteredPin = (pinInput.value || '').trim();
+
+    if (enteredPin === CASHIER_PIN) {
+        sessionStorage.setItem(SESSION_UNLOCK_KEY, '1');
+        errorEl.classList.add('hidden');
+        pinInput.classList.remove('border-terracotta-600');
+        applyCashierLockState();
+        showToast(i18nDict[currentLang].toast_unlocked);
+    } else {
+        errorEl.textContent = i18nDict[currentLang].lock_error;
+        errorEl.classList.remove('hidden');
+        pinInput.classList.add('border-terracotta-600');
+        pinInput.select();
+    }
+}
+
+function lockCashier() {
+    sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+    closeQrisModal();
+    closeWalkInModal();
+    applyCashierLockState();
+    showToast(i18nDict[currentLang].toast_locked);
+}
+
+function togglePinVisibility() {
+    const pinInput = document.getElementById('kasir-pin-input');
+    const eyeIcon = document.getElementById('kasir-pin-eye');
+    const isPassword = pinInput.type === 'password';
+    pinInput.type = isPassword ? 'text' : 'password';
+    if (eyeIcon) {
+        eyeIcon.setAttribute('data-lucide', isPassword ? 'eye-off' : 'eye');
+        safeCreateIcons();
+    }
+}
 
 function setLanguage(lang) {
     if (!i18nDict[lang]) return;
@@ -383,6 +472,13 @@ document.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('DOMContentLoaded', () => {
-    syncOrdersFromStorage(false);
-    safeCreateIcons();
+    const pinInput = document.getElementById('kasir-pin-input');
+    if (pinInput) {
+        pinInput.addEventListener('input', () => {
+            const errorEl = document.getElementById('kasir-pin-error');
+            if (errorEl) errorEl.classList.add('hidden');
+            pinInput.classList.remove('border-terracotta-600');
+        });
+    }
+    applyCashierLockState();
 });
