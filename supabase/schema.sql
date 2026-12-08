@@ -43,6 +43,11 @@ alter table public.site_settings enable row level security;
 alter table public.menu_items enable row level security;
 alter table public.orders enable row level security;
 
+-- Beri hak akses penuh ke service_role (diperlukan pada proyek Supabase terbaru)
+grant usage on schema public to service_role;
+grant all privileges on table public.site_settings, public.menu_items, public.orders to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
 -- Seed awal konten website (hanya jika belum ada)
 insert into public.site_settings (id, hero, about, gallery, location)
 values (
