@@ -1,5 +1,11 @@
 const STORAGE_CONTENT_KEY = 'aruna_site_content_v1';
 const STORAGE_ORDERS_KEY = 'aruna_pos_orders_v1';
+const SESSION_ADMIN_KEY = 'aruna_admin_session_v1';
+const ADMIN_CREDENTIALS = {
+    owner: 'arunaowner2026',
+    manager: 'arunamanager2026'
+};
+const CASHIER_PIN = '123456';
 
 const CATEGORY_LABELS = {
     creamy: 'Creamy Series',
@@ -22,8 +28,36 @@ const DEFAULT_CONTENT = {
         quoteId: '“Where Coffee Meets Nature: tempat secangkir kopi menyatu hangat dengan kabut Gunung Menir.”',
         titleId: 'Dari Tanah Subur Gunung Menir, Disangrai untuk Menenangkan Jiwa',
         p1Id: 'Mengusung semangat <strong>“Where Coffee Meets Nature”</strong>, <strong>Aruna Coffee Gunung Menir</strong> hadir sebagai ruang singgah bagi siapa saja yang merindukan jeda dari hiruk-pikuk perkotaan.',
-        p2Id: 'Kami bermitra langsung dengan petani kopi lokal di sekitar lereng Gunung Menir dan kaki Gunung Salak. Mulai dari seduhan klasik <em>Kopi Hitam Kampung</em>, <em>Manual Brew V60 &amp; Specialty Beans</em>, hingga racikan segar <em>Mocktail Coffee</em> dan <em>Creamy Series</em>, semuanya diracik sepenuh hati.'
+        p2Id: 'Kami bermitra langsung dengan petani kopi lokal di sekitar lereng Gunung Menir dan kaki Gunung Salak. Mulai dari seduhan klasik <em>Kopi Hitam Kampung</em>, <em>Manual Brew V60 &amp; Specialty Beans</em>, hingga racikan segar <em>Mocktail Coffee</em> dan <em>Creamy Series</em>, semuanya diracik sepenuh hati.',
+        image1Url: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80',
+        image2Url: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80'
     },
+    gallery: [
+        {
+            src: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1200&q=85',
+            tagId: 'Area Teras Utama',
+            titleId: 'Hangatnya Pagi di Teras Kabut',
+            descId: 'Teras outdoor utama menghadap langsung ke lembah hijau Gunung Menir saat kabut pagi perlahan turun.'
+        },
+        {
+            src: 'https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=1200&q=85',
+            tagId: 'Barista Craft',
+            titleId: 'Seni Tuang Barista',
+            descId: 'Setiap cangkir Espresso Based & Creamy Series diracik penuh ketelitian menggunakan biji kopi pilihan.'
+        },
+        {
+            src: 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1200&q=85',
+            tagId: 'Indoor Area',
+            titleId: 'Sudut Indoor Kayu',
+            descId: 'Suasana hangat beraksen kayu alami yang nyaman untuk berbincang maupun bekerja remote.'
+        },
+        {
+            src: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=85',
+            tagId: 'Signature',
+            titleId: 'Teman Bercengkerama di Kala Senja',
+            descId: 'Nikmati Es Kopi Aruna dan racikan segar lainnya ditemani udara sejuk 21°C Gunung Menir.'
+        }
+    ],
     location: {
         address: 'Jl. Raya Gunung Menir No. 88, Desa Ciasihan / Cibening, Kec. Pamijahan - Ciampea, Kabupaten Bogor, Jawa Barat 16810',
         weekdaysHours: '09.00 - 21.00 WIB',
@@ -67,6 +101,9 @@ function loadSiteContent() {
         return {
             hero: { ...DEFAULT_CONTENT.hero, ...(parsed.hero || {}) },
             about: { ...DEFAULT_CONTENT.about, ...(parsed.about || {}) },
+            gallery: Array.isArray(parsed.gallery) && parsed.gallery.length === 4
+                ? DEFAULT_CONTENT.gallery.map((defItem, idx) => ({ ...defItem, ...(parsed.gallery[idx] || {}) }))
+                : structuredClone(DEFAULT_CONTENT.gallery),
             location: { ...DEFAULT_CONTENT.location, ...(parsed.location || {}) },
             menu: Array.isArray(parsed.menu) && parsed.menu.length > 0 ? parsed.menu : structuredClone(DEFAULT_CONTENT.menu),
             updatedAt: parsed.updatedAt || null
@@ -116,10 +153,19 @@ function updateSummaryStats() {
     statusEl.textContent = siteContent.updatedAt ? `Tersimpan ${siteContent.updatedAt}` : 'Default Bawaan';
 }
 
+function updateImagePreview(inputId, previewId) {
+    const input = document.getElementById(inputId);
+    const preview = document.getElementById(previewId);
+    if (input && preview) {
+        preview.src = input.value.trim() || 'https://placehold.co/200x200/3E251A/F7F3EB?text=Preview';
+    }
+}
+
 function populateForms() {
     document.getElementById('input-hero-title-id').value = siteContent.hero.titleId;
     document.getElementById('input-hero-subtitle-id').value = siteContent.hero.subtitleId;
     document.getElementById('input-hero-image').value = siteContent.hero.imageUrl;
+    updateImagePreview('input-hero-image', 'preview-hero-image');
     document.getElementById('input-stat-beans').value = siteContent.hero.statBeans;
     document.getElementById('input-stat-air').value = siteContent.hero.statAir;
     document.getElementById('input-stat-social').value = siteContent.hero.socialHandle;
@@ -128,16 +174,22 @@ function populateForms() {
     document.getElementById('input-about-title').value = siteContent.about.titleId;
     document.getElementById('input-about-p1').value = siteContent.about.p1Id;
     document.getElementById('input-about-p2').value = siteContent.about.p2Id;
+    document.getElementById('input-about-img-1').value = siteContent.about.image1Url;
+    document.getElementById('input-about-img-2').value = siteContent.about.image2Url;
+    updateImagePreview('input-about-img-1', 'preview-about-img-1');
+    updateImagePreview('input-about-img-2', 'preview-about-img-2');
 
     document.getElementById('input-loc-address').value = siteContent.location.address;
     document.getElementById('input-loc-weekdays').value = siteContent.location.weekdaysHours;
     document.getElementById('input-loc-weekend').value = siteContent.location.weekendHours;
     document.getElementById('input-loc-maps').value = siteContent.location.mapsUrl;
     document.getElementById('input-loc-wa').value = siteContent.location.whatsappNumber;
+
+    renderAdminGalleryGrid();
 }
 
 function switchAdminTab(tabName) {
-    const tabs = ['hero', 'menu', 'location'];
+    const tabs = ['hero', 'gallery', 'menu', 'location'];
     tabs.forEach(t => {
         const btn = document.getElementById(`tab-${t}`);
         const panel = document.getElementById(`panel-${t}`);
@@ -166,8 +218,63 @@ function saveHeroAndAbout(event) {
     siteContent.about.titleId = document.getElementById('input-about-title').value.trim();
     siteContent.about.p1Id = document.getElementById('input-about-p1').value.trim();
     siteContent.about.p2Id = document.getElementById('input-about-p2').value.trim();
+    siteContent.about.image1Url = document.getElementById('input-about-img-1').value.trim();
+    siteContent.about.image2Url = document.getElementById('input-about-img-2').value.trim();
 
-    persistSiteContent('Konten Hero & Cerita berhasil disimpan ke landing page.');
+    persistSiteContent('Konten Hero, Tentang Kami & Foto berhasil disimpan ke landing page.');
+}
+
+function renderAdminGalleryGrid() {
+    const container = document.getElementById('admin-gallery-grid');
+    if (!container) return;
+
+    container.innerHTML = siteContent.gallery.map((item, idx) => `
+        <article class="p-5 rounded-2xl bg-cream-50 border border-cream-300 space-y-4">
+            <div class="flex items-center gap-4">
+                <img id="preview-gal-img-${idx}" src="${item.src}" alt="Preview Galeri ${idx + 1}" class="w-20 h-20 rounded-xl object-cover border border-cream-300 bg-cream-200 shrink-0">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-olive-800">Foto Galeri #${idx + 1}</span>
+                    <h3 class="font-serif text-xl font-bold text-coffee-900">${item.titleId}</h3>
+                </div>
+            </div>
+
+            <div>
+                <label for="input-gal-src-${idx}" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">URL Foto Galeri ${idx + 1}</label>
+                <input type="url" id="input-gal-src-${idx}" value="${item.src}" oninput="updateImagePreview('input-gal-src-${idx}', 'preview-gal-img-${idx}')" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+            </div>
+
+            ${idx === 0 ? `
+            <div>
+                <label for="input-gal-tag-0" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Label Tag (Kartu Utama)</label>
+                <input type="text" id="input-gal-tag-0" value="${item.tagId || ''}" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+            </div>
+            ` : ''}
+
+            <div>
+                <label for="input-gal-title-${idx}" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Judul Foto</label>
+                <input type="text" id="input-gal-title-${idx}" value="${item.titleId}" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">
+            </div>
+
+            <div>
+                <label for="input-gal-desc-${idx}" class="block text-xs font-semibold uppercase tracking-wider text-coffee-700 mb-1.5">Deskripsi Lightbox</label>
+                <textarea id="input-gal-desc-${idx}" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-sm text-coffee-900">${item.descId}</textarea>
+            </div>
+        </article>
+    `).join('');
+}
+
+function saveGallerySettings(event) {
+    event.preventDefault();
+    siteContent.gallery = siteContent.gallery.map((item, idx) => ({
+        ...item,
+        src: document.getElementById(`input-gal-src-${idx}`).value.trim(),
+        tagId: idx === 0 ? document.getElementById('input-gal-tag-0').value.trim() : item.tagId,
+        titleId: document.getElementById(`input-gal-title-${idx}`).value.trim(),
+        descId: document.getElementById(`input-gal-desc-${idx}`).value.trim()
+    }));
+
+    persistSiteContent('Foto & konten Galeri Suasana berhasil diperbarui.');
+    renderAdminGalleryGrid();
 }
 
 function saveLocationSettings(event) {
@@ -253,6 +360,7 @@ function openMenuModal(itemId = null) {
         document.getElementById('edit-menu-image').value = 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80';
     }
 
+    updateImagePreview('edit-menu-image', 'preview-menu-image');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     document.getElementById('edit-menu-name').focus();
@@ -361,9 +469,106 @@ document.addEventListener('keydown', (e) => {
     if (modal && !modal.classList.contains('hidden')) closeMenuModal();
 });
 
-window.addEventListener('DOMContentLoaded', () => {
-    populateForms();
-    renderAdminMenuList();
-    updateSummaryStats();
+function getAdminSession() {
+    try {
+        const raw = sessionStorage.getItem(SESSION_ADMIN_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.role === 'owner' || parsed.role === 'manager')) {
+            return parsed;
+        }
+        return null;
+    } catch {
+        return null;
+    }
+}
+
+function applyAdminLockState() {
+    const lockScreen = document.getElementById('admin-lock-screen');
+    const header = document.getElementById('admin-header');
+    const main = document.getElementById('main-content');
+    const roleBadge = document.getElementById('admin-role-badge');
+    const session = getAdminSession();
+
+    if (session) {
+        lockScreen.classList.add('hidden');
+        header.classList.remove('hidden');
+        main.classList.remove('hidden');
+        if (roleBadge) {
+            roleBadge.textContent = session.role === 'owner' ? 'Owner' : 'Manager';
+        }
+        populateForms();
+        renderAdminMenuList();
+        updateSummaryStats();
+    } else {
+        lockScreen.classList.remove('hidden');
+        header.classList.add('hidden');
+        main.classList.add('hidden');
+        const pwInput = document.getElementById('admin-password-input');
+        if (pwInput) {
+            pwInput.value = '';
+            pwInput.focus();
+        }
+    }
     safeCreateIcons();
+}
+
+function unlockAdmin(event) {
+    event.preventDefault();
+    const roleSelect = document.getElementById('admin-role-select');
+    const pwInput = document.getElementById('admin-password-input');
+    const errorEl = document.getElementById('admin-auth-error');
+    const role = roleSelect.value;
+    const entered = (pwInput.value || '').trim();
+
+    if (entered === CASHIER_PIN) {
+        errorEl.textContent = 'Akses ditolak: PIN Kasir tidak memiliki izin ke Admin Dashboard (khusus Manager / Owner).';
+        errorEl.classList.remove('hidden');
+        pwInput.classList.add('border-terracotta-600');
+        pwInput.select();
+        return;
+    }
+
+    if (ADMIN_CREDENTIALS[role] && entered === ADMIN_CREDENTIALS[role]) {
+        sessionStorage.setItem(SESSION_ADMIN_KEY, JSON.stringify({ role }));
+        errorEl.classList.add('hidden');
+        pwInput.classList.remove('border-terracotta-600');
+        applyAdminLockState();
+        showToast(`Selamat datang, ${role === 'owner' ? 'Owner' : 'Manager'}.`);
+    } else {
+        errorEl.textContent = 'Password salah untuk peran yang dipilih. Silakan coba lagi.';
+        errorEl.classList.remove('hidden');
+        pwInput.classList.add('border-terracotta-600');
+        pwInput.select();
+    }
+}
+
+function lockAdmin() {
+    sessionStorage.removeItem(SESSION_ADMIN_KEY);
+    closeMenuModal();
+    applyAdminLockState();
+    showToast('Admin Dashboard dikunci.');
+}
+
+function toggleAdminPasswordVisibility() {
+    const pwInput = document.getElementById('admin-password-input');
+    const eyeIcon = document.getElementById('admin-password-eye');
+    const isPassword = pwInput.type === 'password';
+    pwInput.type = isPassword ? 'text' : 'password';
+    if (eyeIcon) {
+        eyeIcon.setAttribute('data-lucide', isPassword ? 'eye-off' : 'eye');
+        safeCreateIcons();
+    }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    const pwInput = document.getElementById('admin-password-input');
+    if (pwInput) {
+        pwInput.addEventListener('input', () => {
+            const errorEl = document.getElementById('admin-auth-error');
+            if (errorEl) errorEl.classList.add('hidden');
+            pwInput.classList.remove('border-terracotta-600');
+        });
+    }
+    applyAdminLockState();
 });

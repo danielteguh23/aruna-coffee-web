@@ -335,6 +335,29 @@ function applySiteContentOverrides() {
             if (data.about.titleId) i18nDict.id.about_title = data.about.titleId;
             if (data.about.p1Id) i18nDict.id.about_p1 = data.about.p1Id;
             if (data.about.p2Id) i18nDict.id.about_p2 = data.about.p2Id;
+            const aboutImg1 = document.getElementById('about-img-1');
+            if (aboutImg1 && data.about.image1Url) aboutImg1.src = data.about.image1Url;
+            const aboutImg2 = document.getElementById('about-img-2');
+            if (aboutImg2 && data.about.image2Url) aboutImg2.src = data.about.image2Url;
+        }
+
+        if (Array.isArray(data.gallery) && data.gallery.length > 0) {
+            data.gallery.forEach((item, index) => {
+                if (!item) return;
+                const galImg = document.getElementById(`gal-img-${index}`);
+                if (galImg && item.src) galImg.src = item.src;
+                if (galleryItems[index]) {
+                    if (item.src) galleryItems[index].src = item.src;
+                    if (item.titleId) {
+                        galleryItems[index].title.id = item.titleId;
+                        i18nDict.id[`gal${index + 1}_title`] = item.titleId;
+                    }
+                    if (item.descId) galleryItems[index].desc.id = item.descId;
+                }
+                if (index === 0 && item.tagId) {
+                    i18nDict.id.gal1_tag = item.tagId;
+                }
+            });
         }
 
         if (data.location) {
@@ -363,7 +386,7 @@ const addOnItems = [
 ];
 
 // Data Galeri Suasana Bilingual (ID & EN)
-const galleryItems = [
+let galleryItems = [
     { src: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1200&q=85", title: { id: "Hangatnya Pagi di Teras Kabut", en: "Warm Morning on the Misty Deck" }, desc: { id: "Teras outdoor utama menghadap langsung ke lembah hijau Gunung Menir saat kabut pagi perlahan turun.", en: "Main outdoor terrace overlooking the lush green valley of Gunung Menir as morning mist gently rolls in." } },
     { src: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=1200&q=85", title: { id: "Seni Tuang Barista", en: "Barista Pouring Craft" }, desc: { id: "Setiap cangkir Espresso Based & Creamy Series diracik penuh ketelitian menggunakan biji kopi pilihan.", en: "Every cup of Espresso Based & Creamy Series is crafted with precision using handpicked coffee beans." } },
     { src: "https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1200&q=85", title: { id: "Sudut Indoor Kayu", en: "Warm Wooden Indoor Corner" }, desc: { id: "Suasana hangat beraksen kayu alami yang nyaman untuk berbincang maupun bekerja remote.", en: "Warm natural wood-accented interior ideal for casual conversations or remote work." } },
